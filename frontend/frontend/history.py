@@ -1,66 +1,52 @@
-# Saves one line per request in a CSV file, and reads it back as a table.
+# Request history for the Dashboard. It comes from PostgreSQL through the backend.
+# No local file: every user and every load test is in the same place.
 
-import csv
-from datetime import datetime, timezone
-from pathlib import Path
-import config
 import pandas as pd
+import requests
 
-DATA_DIR = Path(__file__).parent / "data"
-HISTORY_FILE = DATA_DIR / "history.csv"
+import config
 
 COLUMNS = [
-    "timestamp", "request_id", "status", "status_code", "error_code",
+    "timestamp", "request_id", "session_id", "status", "status_code", "error_code",
     "client_latency_ms", "backend_latency_ms", "model",
-    "prompt_chars", "max_tokens", "temperature", "mode",
+    "prompt_chars", "max_tokens", "temperature",
+    "topic", "question_len", "answer_len",
 ]
 
 
-def add_record(result, prompt, max_tokens, temperature):
-    """Save one request (the dict returned by api_client.generate_text)."""
-    DATA_DIR.mkdir(exist_ok=True)
-    is_new_file = not HISTORY_FILE.exists()
-
-    row = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "request_id": result["request_id"],
-        "status": "success" if result["ok"] else "error",
-        "status_code": result["status_code"],
-        "error_code": result["error_code"],
-        "client_latency_ms": result["client_latency_ms"],
-        "backend_latency_ms": result["backend_latency_ms"],
-        "model": result["model"],
-        "prompt_chars": len(prompt),
-        "max_tokens": max_tokens,
-        "temperature": temperature,
-        "mode": "mock" if config.USE_MOCK else "real",
-    }
-
-    with open(HISTORY_FILE, "a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=COLUMNS)
-        if is_new_file:
-            writer.writeheader()   # write the column names only once
-        writer.writerow(row)
+class HistoryError(Exception):
+    """The history cannot be loaded. The message is safe to show to the user."""
 
 
-def load_history():
-    """Return the whole history as a pandas table (empty table if no history yet)."""
-    if not HISTORY_FILE.exists():
-        return pd.DataFrame(columns=COLUMNS)
+def load_history(limit=2000):
+    """Return the last `limit` requests as a pandas table (empty table if none yet).
+    Raises HistoryError if the backend or its database cannot be reached."""
+    if config.USE_MOCK:
+        raise HistoryError("Demo mode is on (USE_MOCK=true). The dashboard needs the real backend: "
+                           "start it and set USE_MOCK=false.")
     try:
-        df = pd.read_csv(HISTORY_FILE)
-    except pd.errors.ParserError:
-        # File is in an old or damaged format: start fresh instead of crashing
-        HISTORY_FILE.rename(HISTORY_FILE.with_name("history_corrupted.csv"))
+        resp = requests.get(config.BACKEND_URL + "/metrics/requests",
+                            params={"limit": limit}, timeout=10)
+    except requests.RequestException:
+        raise HistoryError("Cannot reach the backend. Is it running?")
+
+    if resp.status_code != 200:
+        try:
+            message = resp.json()["error"]["message"]
+        except (ValueError, KeyError, TypeError):
+            message = f"The backend answered HTTP {resp.status_code}."
+        raise HistoryError(message)
+
+    rows = resp.json()
+    if not rows:
         return pd.DataFrame(columns=COLUMNS)
-    df["timestamp"] = pd.to_datetime(df["timestamp"],
-     errors="coerce", utc=True)
-    if "mode" not in df.columns:
-        df["mode"] = "mock"
+
+    # Temporary compatibility with the existing dashboard column names:
+    #   client_latency_ms  <- latency_ms      (total time measured by the backend)
+    #   backend_latency_ms <- llm_latency_ms  (time spent waiting for the LLM only)
+    df = pd.DataFrame(rows).rename(columns={"latency_ms": "client_latency_ms",
+                                            "llm_latency_ms": "backend_latency_ms"})
+    df = df.reindex(columns=COLUMNS)
+    df["timestamp"] = pd.to_datetime(df["timestamp"], errors="coerce", utc=True)
+    df["max_tokens"] = df["max_tokens"].astype("Int64")      # "256", not "256.0", in the box plot
     return df
-
-
-def clear_history():
-    """Delete the history file."""
-    if HISTORY_FILE.exists():
-        HISTORY_FILE.unlink()

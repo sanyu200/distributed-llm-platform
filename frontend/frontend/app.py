@@ -3,7 +3,6 @@ import streamlit as st
 import api_client
 import chat_store
 import config
-import history
 import theme
 
 st.set_page_config(page_title="AgriLLM", page_icon="🌱", layout="centered",
@@ -216,8 +215,7 @@ if question:
     st.session_state.last_question = display
     st.session_state.current_chat = None
 
-    # Technical record for the Dashboard (not shown to the user)
-    history.add_record(api_result, question, max_tokens, temperature)
+    
 
     # Saved for the user's "Recent questions" list (successful answers only)
     if api_result["ok"]:

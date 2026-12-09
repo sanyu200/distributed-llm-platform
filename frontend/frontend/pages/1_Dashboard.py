@@ -14,30 +14,26 @@ theme.apply_theme()
 
 # Green chart colors
 px.defaults.color_discrete_sequence = theme.PALETTE
+
 # ---------- Load the data ----------
-df = history.load_history()
+try:
+    df = history.load_history()
+except history.HistoryError as err:
+    st.error(str(err))
+    st.stop()
 
 if df.empty:
     st.info("No data yet. Go to the **app** page and send some requests first.")
-    st.stop()   # stops the page here, nothing below runs
-
-df = df.reset_index(drop=True)
-df["n"] = df.index + 1            # request number: 1, 2, 3...
+    st.stop()
 
 # ---------- Sidebar filters ----------
 with st.sidebar:
     st.header(":material/filter_alt: Filters")
     statuses = st.multiselect("Status", ["success", "error"], default=["success", "error"])
-    all_modes = sorted(df["mode"].unique())
-    modes = st.multiselect("Data source", all_modes, default=all_modes,
-                           help="mock = simulated data, real = real backend")
     if st.button("Refresh data", icon=":material/refresh:"):
         st.rerun()
-    if st.button("Clear history", icon=":material/delete:"):
-        history.clear_history()
-        st.rerun()
 
-df = df[df["status"].isin(statuses) & df["mode"].isin(modes)]
+df = df[df["status"].isin(statuses)]
 if df.empty:
     st.warning("No requests match these filters.")
     st.stop()
@@ -112,7 +108,7 @@ with left:
         theme.show(fig)
 
 with right:
-    st.subheader("Your side vs backend side")
+    st.subheader("Total time vs LLM time")
     has_backend = success["backend_latency_ms"].notna().any() if not success.empty else False
     if not has_backend:
         st.info("The backend did not send `latency_ms` yet.")
@@ -120,8 +116,8 @@ with right:
         compare = success[["client_latency_ms", "backend_latency_ms"]].mean().reset_index()
         compare.columns = ["measure", "avg_ms"]
         compare["measure"] = compare["measure"].map(
-            {"client_latency_ms": "Client (what the user waits)",
-             "backend_latency_ms": "Backend (reported by API)"})
+            {"client_latency_ms": "Total (backend)",
+             "backend_latency_ms": "LLM only"})
         fig = px.bar(compare, x="measure", y="avg_ms", color="measure",
                      labels={"measure": "", "avg_ms": "Average latency (ms)"})
         fig.update_layout(showlegend=False)
