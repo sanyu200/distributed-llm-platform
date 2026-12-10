@@ -1,3 +1,6 @@
+import os
+
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from groq import (
     APITimeoutError,
@@ -7,7 +10,18 @@ from groq import (
 )
 
 from app.schemas import PromptRequest, GenerateResponse
-from app.llm_client import generate_text, MODEL
+from app.services.rag_pipeline import (
+    EmptyQueryError,
+    GroqFallbackError,
+    RAGPipeline,
+    VectorSearchError,
+)
+
+
+load_dotenv()
+MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+SIMILARITY_THRESHOLD = float(os.getenv("RAG_SIMILARITY_THRESHOLD", "0.75"))
+rag_pipeline = RAGPipeline(similarity_threshold=SIMILARITY_THRESHOLD)
 
 
 app = FastAPI(
@@ -25,41 +39,64 @@ async def health_check():
 @app.post("/generate", response_model=GenerateResponse)
 async def generate(request: PromptRequest):
     try:
-        response = await generate_text(request.prompt)
+        result = await rag_pipeline.answer(request.prompt)
 
         return GenerateResponse(
-            response=response,
-            model=MODEL
+            response=result["answer"],
+            model=MODEL,
+            source=result["source"],
+            similarity_score=result["similarity_score"],
         )
 
-    except APITimeoutError:
+    except EmptyQueryError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+
+    except VectorSearchError as e:
+        raise HTTPException(status_code=503, detail="Agriculture vector search is unavailable") from e
+
+    except GroqFallbackError as e:
+        cause = e.original_error
+        if isinstance(cause, APITimeoutError):
+            raise HTTPException(status_code=504, detail="Groq request timed out") from e
+        if isinstance(cause, APIConnectionError):
+            raise HTTPException(status_code=503, detail="Unable to connect to Groq") from e
+        if isinstance(cause, RateLimitError):
+            raise HTTPException(status_code=429, detail="Groq rate limit exceeded") from e
+        if isinstance(cause, APIStatusError):
+            raise HTTPException(
+                status_code=502,
+                detail=f"Groq API error: {cause.status_code}",
+            ) from e
+        if isinstance(cause, ValueError):
+            raise HTTPException(status_code=503, detail="Groq is not configured correctly") from e
+        raise HTTPException(status_code=502, detail="Groq fallback failed") from e
+
+    except APITimeoutError as e:
         raise HTTPException(
             status_code=504,
             detail="Groq request timed out"
-        )
+        ) from e
 
-    except APIConnectionError:
+    except APIConnectionError as e:
         raise HTTPException(
             status_code=503,
             detail="Unable to connect to Groq"
-        )
+        ) from e
 
-    except RateLimitError:
+    except RateLimitError as e:
         raise HTTPException(
             status_code=429,
             detail="Groq rate limit exceeded"
-        )
+        ) from e
 
     except APIStatusError as e:
-        print("Groq Error:", e.status_code, e.message)
         raise HTTPException(
             status_code=502,
-            detail=f"Groq API error: {e.status_code} - {e.message}"
-        )
+            detail=f"Groq API error: {e.status_code}"
+        ) from e
 
     except Exception as e:
-        print("Internal Error:", str(e))
         raise HTTPException(
             status_code=500,
             detail="Internal server error"
-        )
+        ) from e

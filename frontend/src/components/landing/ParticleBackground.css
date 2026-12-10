@@ -1,0 +1,34 @@
+.particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+
+.particles__dot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--c-lime);
+  opacity: var(--o);
+  box-shadow: 0 0 calc(var(--s) * 3) calc(var(--s) * 0.6) rgba(155, 214, 109, 0.5);
+  animation: particle-drift var(--d) ease-in-out var(--delay) infinite alternate;
+  will-change: transform, opacity;
+}
+.particles__dot--gold {
+  background: var(--c-gold);
+  box-shadow: 0 0 calc(var(--s) * 3) calc(var(--s) * 0.6) rgba(245, 166, 35, 0.45);
+}
+
+@keyframes particle-drift {
+  0%   { transform: translate3d(0, 0, 0); opacity: calc(var(--o) * 0.35); }
+  50%  { opacity: var(--o); }
+  100% { transform: translate3d(var(--dx), var(--dy), 0); opacity: calc(var(--o) * 0.5); }
+}
+
+/* Fewer particles on small screens */
+@media (max-width: 768px) {
+  .particles__dot:nth-child(n + 21) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .particles__dot { animation: none; will-change: auto; }
+}

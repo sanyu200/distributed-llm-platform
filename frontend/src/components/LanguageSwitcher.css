@@ -1,0 +1,31 @@
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+}
+.lang-switch button {
+  min-width: 38px;
+  height: 34px;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.lang-switch button.is-active { background: #fff; color: var(--c-deep); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
+
+/* On dark backgrounds (hero, open menu, app bar) */
+.lang-switch--dark { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.lang-switch--dark button:not(.is-active):hover { background: rgba(255, 255, 255, 0.16); }
+
+/* On the light navbar */
+.lang-switch--light { background: rgba(20, 41, 31, 0.08); color: var(--c-ink); }
+.lang-switch--light button:not(.is-active):hover { background: rgba(20, 41, 31, 0.08); }
+.lang-switch--light button.is-active { background: #fff; }

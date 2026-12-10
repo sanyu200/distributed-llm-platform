@@ -1,0 +1,29 @@
+.expertise { background: #F3F1E9; }
+
+.xcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+
+.xcard {
+  display: flex;
+  flex-direction: column;
+  padding: 1.8rem;
+  border-radius: 24px;
+  background: #fff;
+  border: 1px solid rgba(20, 41, 31, 0.07);
+  box-shadow: 0 2px 6px rgba(20, 41, 31, 0.04), 0 18px 40px -26px rgba(20, 41, 31, 0.25);
+}
+.xcard.reveal { transition: opacity 0.7s ease, transform 0.3s ease, box-shadow 0.3s ease; }
+.xcard:hover { transform: translateY(-5px); box-shadow: 0 2px 6px rgba(20, 41, 31, 0.05), 0 26px 46px -24px rgba(20, 41, 31, 0.32); }
+
+.xcard__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; margin-bottom: 1.3rem; }
+.xcard__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: #E4F3D5; color: var(--c-green); }
+
+.xcard__status { padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+.xcard__status--foundation { background: #E4F3D5; color: var(--c-green); }
+.xcard__status--active { background: var(--c-green); color: #fff; }
+.xcard__status--planned { background: transparent; color: #A86A00; border: 1.5px dashed var(--c-gold); }
+
+.xcard h3 { margin: 0 0 0.55rem; font-size: 1.12rem; font-weight: 700; }
+.xcard p { margin: 0; font-size: 0.94rem; line-height: 1.65; color: rgba(20, 41, 31, 0.7); }
+
+@media (max-width: 1100px) { .xcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .xcards { grid-template-columns: 1fr; } }

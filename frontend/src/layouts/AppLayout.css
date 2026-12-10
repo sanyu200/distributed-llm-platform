@@ -1,0 +1,59 @@
+.app-shell { min-height: 100vh; }
+
+.app-bar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--green-forest);
+  color: var(--white);
+}
+.app-bar__inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-2);
+  height: 64px;
+}
+
+.app-bar__logo {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.25rem; font-weight: 700;
+}
+.app-bar__logo-icon {
+  display: grid; place-items: center;
+  width: 30px; height: 30px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.app-bar__nav { display: flex; gap: 0.4rem; margin-right: auto; margin-left: var(--space-3); }
+.app-bar__link {
+  display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.95rem; font-weight: 500;
+  opacity: 0.85;
+  transition: background var(--transition), opacity var(--transition);
+}
+.app-bar__link:hover { background: rgba(255, 255, 255, 0.12); opacity: 1; }
+.app-bar__link.active { background: rgba(255, 255, 255, 0.2); opacity: 1; }
+
+.app-bar__user { display: flex; align-items: center; gap: 0.6rem; }
+.app-bar__name { font-weight: 600; font-size: 0.95rem; }
+.app-bar__role {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--brown-accent);
+  font-size: 0.75rem; font-weight: 600;
+}
+.app-bar__logout {
+  display: grid; place-items: center;
+  padding: 0.45rem;
+  background: rgba(255, 255, 255, 0.12);
+  border: 0; border-radius: 10px;
+  color: inherit; cursor: pointer;
+  transition: background var(--transition);
+}
+.app-bar__logout:hover { background: rgba(255, 255, 255, 0.25); }
+
+@media (max-width: 640px) {
+  .app-bar__link span, .app-bar__name { display: none; }
+  .app-bar__nav { margin-left: var(--space-1); }
+}
