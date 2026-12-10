@@ -1,0 +1,11 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "rows": 1914,
+  "dimensions": 384,
+  "dtype": "float32",
+  "normalized": true,
+  "nan_or_infinite_values": 0,
+  "embeddings_file": "agriculture_qa_embeddings.npy",
+  "records_file": "agriculture_qa_records.jsonl",
+  "alignment": "row i in embeddings matches line i in records and row i in cleaned CSV"
+}

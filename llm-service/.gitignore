@@ -1,4 +1,15 @@
 .env
+.env.*
+!.env.example
+.venv/
 venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+data/agriculture/chroma_db/
+data/agriculture/chroma_onnx/
+*.sqlite
+*.sqlite3
