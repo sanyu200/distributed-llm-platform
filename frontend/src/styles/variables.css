@@ -1,0 +1,49 @@
+
+:root {
+  /* AgriAI color palette */
+  --green-forest: #354B35;
+  --green-olive: #607747;
+  --green-soft: #6F8A53;
+  --sage-light: #E8EDDF;
+  --beige-warm: #F5F0E6;
+  --brown-accent: #765438;
+  --white: #FFFFFF;
+
+  /* Shape and shadow */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --shadow-sm: 0 2px 8px rgba(53, 75, 53, 0.08);
+  --shadow-md: 0 8px 24px rgba(53, 75, 53, 0.12);
+
+  /* Spacing */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+
+  --transition: 0.25s ease;
+}
+/* ---------- AgriAI redesign tokens (Step 1) ---------- */
+:root {
+  --c-deep: #092D20;
+  --c-deep-2: #071F16;
+  --c-green: #15543B;
+  --c-lime: #9BD66D;
+  --c-gold: #F5A623;
+  --c-cream: #FAF9F5;
+  --c-ink: #14291F;
+
+  --nav-h: 76px;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ls-tight: -0.03em;   /* tight headline spacing */
+  --ls-eyebrow: 0.16em;  /* wide uppercase labels */
+}
+
+/* Arabic: other font, and no letter-spacing (it breaks letter joining) */
+html[lang="ar"] {
+  --font-sans: "IBM Plex Sans Arabic", "Plus Jakarta Sans", system-ui, sans-serif;
+  --ls-tight: 0;
+  --ls-eyebrow: 0;
+}

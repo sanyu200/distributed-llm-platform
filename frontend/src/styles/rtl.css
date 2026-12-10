@@ -1,0 +1,77 @@
+/* ================= Arabic typography ================= */
+html[lang="ar"] body {
+  font-family: "IBM Plex Sans Arabic", "DM Sans", system-ui, sans-serif;
+  line-height: 1.8;
+}
+html[lang="ar"] h1,
+html[lang="ar"] h2,
+html[lang="ar"] h3 {
+  font-family: "Noto Naskh Arabic", "Fraunces", serif;
+  line-height: 1.5;
+}
+html[lang="ar"] .footer__heading { font-family: "IBM Plex Sans Arabic", sans-serif; }
+
+/* Letter-spacing and uppercase break Arabic letter joining */
+html[lang="ar"] .section-eyebrow,
+html[lang="ar"] .footer__heading,
+html[lang="ar"] .chat-sidebar__label {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* French and Arabic headlines are longer than the English one */
+html:not([lang="en"]) .hero__title { max-width: 18ch; }
+
+/* ================= RTL layout mirroring ================= */
+[dir="rtl"] .icon-flip { transform: scaleX(-1); }
+
+/* Navbar */
+[dir="rtl"] .navbar__link::after { left: auto; right: 0; }
+
+/* Hero: darker side must sit behind the text, which is now on the right */
+[dir="rtl"] .hero__overlay {
+  background: linear-gradient(260deg, rgba(53, 75, 53, 0.92) 0%, rgba(53, 75, 53, 0.6) 55%, rgba(53, 75, 53, 0.25) 100%);
+}
+
+/* Form fields */
+[dir="rtl"] .field__icon { left: auto; right: 0.9rem; }
+[dir="rtl"] .field input { padding: 0.75rem 2.6rem 0.75rem 2.8rem; }
+[dir="rtl"] .field__toggle { right: auto; left: 0.6rem; }
+/* Emails, usernames and passwords are Latin text: keep them LTR, aligned right */
+[dir="rtl"] .field input[type="email"],
+[dir="rtl"] .field input[type="password"],
+[dir="rtl"] .field input[name="username"] {
+  direction: ltr;
+  text-align: right;
+}
+
+/* App bar */
+[dir="rtl"] .app-bar__nav { margin-right: var(--space-3); margin-left: auto; }
+@media (max-width: 640px) {
+  [dir="rtl"] .app-bar__nav { margin-right: var(--space-1); margin-left: auto; }
+}
+
+/* Chat sidebar */
+[dir="rtl"] .chat-sidebar { border-right: 0; border-left: 1px solid rgba(53, 75, 53, 0.1); }
+[dir="rtl"] .conv-item { text-align: right; }
+[dir="rtl"] .conv-item.is-active { box-shadow: inset -3px 0 0 var(--green-olive); }
+[dir="rtl"] .conv-item__date { padding-left: 0; padding-right: 1.35rem; }
+
+@media (max-width: 800px) {
+  [dir="rtl"] .chat-sidebar { left: auto; right: 0; transform: translateX(100%); }
+  [dir="rtl"] .chat-sidebar.is-open { transform: translateX(0); }
+}
+
+/* Message bubbles: move the "tail" corner to the other side */
+[dir="rtl"] .msg--assistant .msg__bubble {
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: 6px;
+}
+[dir="rtl"] .msg--user .msg__bubble {
+  border-top-right-radius: var(--radius-lg);
+  border-top-left-radius: 6px;
+}
+[dir="rtl"] .msg--user .msg__meta { text-align: left; }
+
+/* Composer */
+[dir="rtl"] .chat-composer__box { padding: 0.5rem 1.1rem 0.5rem 0.5rem; }

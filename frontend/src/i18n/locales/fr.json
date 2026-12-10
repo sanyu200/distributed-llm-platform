@@ -1,0 +1,344 @@
+{
+  "landing": {
+  "nav": { "insights": "Aperçu", "expertise": "Expertise", "getStarted": "Commencer" },
+  "hero": {
+    "eyebrow": "Assistant agricole IA",
+    "title": "Cultivez <hl>plus intelligemment</hl> avec l'IA<dot>.</dot>",
+    "subtitle": "Votre compagnon intelligent pour une agriculture plus intelligente et plus durable. Posez vos questions sur les cultures, le sol et l'eau en langage courant et obtenez des conseils clairs et pratiques.",
+    "getStarted": "Commencer",
+    "openAssistant": "Ouvrir l'assistant",
+    "explore": "Découvrir les fonctionnalités",
+    "facts": {
+      "languages": "Anglais, français et arabe",
+      "history": "Historique des conversations conservé",
+      "devices": "Fonctionne sur ordinateur et mobile"
+    },
+    "visualNote": "Aperçu illustratif",
+    "cards": {
+      "a": { "title": "Feuilles de tomate qui jaunissent", "text": "Causes probables à vérifier d'abord" },
+      "b": { "title": "Irrigation de l'olivier", "text": "Un calendrier pour commencer" },
+      "c": { "title": "Conversation enregistrée", "text": "Reprenez-la quand vous voulez" }
+    }
+  },
+  "insights": {
+    "eyebrow": "Aperçu du terrain",
+    "title": "Des conditions aux prochaines étapes concrètes.",
+    "lead": "Un aperçu de la façon dont la météo et les conditions du champ pourraient se traduire en actions pratiques. Ce panneau est une simple illustration : les données météo et agronomiques en direct ne sont pas encore connectées.",
+    "alerts": {
+      "a": { "time": "Aujourd'hui", "text": "Vent faible, bon créneau pour les travaux aux champs" },
+      "b": { "time": "Jeu. – Ven.", "text": "Pluie attendue, reportez l'irrigation" },
+      "c": { "time": "Week-end", "text": "Forte chaleur, arrosez tôt le matin" }
+    },
+    "badge": "Exemple illustratif, données fictives",
+    "chartLabel": "Perspectives hebdomadaires illustratives : courbe de température et barres de probabilité de pluie",
+    "legendTemp": "Température (°C)",
+    "legendRain": "Probabilité de pluie",
+    "rows": { "irrigation": "Irrigation", "disease": "Pression des maladies", "fieldwork": "Travaux aux champs" },
+    "scale": { "good": "Favorable", "caution": "Prudence", "avoid": "À éviter" }
+  },
+  "features": {
+    "eyebrow": "Tout dans un seul assistant",
+    "title": "Une aide concrète à chaque étape de la saison.",
+    "lead": "Conçu autour des questions que se posent réellement les agriculteurs, avec des réponses qui se présentent comme des conseils, pas comme des garanties.",
+    "ask": "Poser une question",
+    "note": "Les réponses sont générées par un modèle d'IA et constituent des conseils généraux. Pour les décisions importantes, consultez un agronome local.",
+    "items": {
+      "assistant": {
+        "title": "Assistant agricole IA",
+        "text": "Décrivez un problème avec vos mots et recevez une réponse claire et pratique, dans une conversation à laquelle vous pouvez revenir.",
+        "p1": "Posez vos questions en langage courant",
+        "p2": "Interface en anglais, français et arabe",
+        "p3": "Historique conservé pour votre compte"
+      },
+      "disease": { "title": "Maladies des cultures", "text": "Découvrez ce que peuvent indiquer les symptômes courants sur les feuilles, les tiges et les fruits, et quelles vérifications faire en premier." },
+      "soil": { "title": "Santé du sol", "text": "Comprenez les types de sol, les nutriments et la matière organique, et les moyens de renforcer la fertilité saison après saison." },
+      "irrigation": { "title": "Conseils d'irrigation", "text": "Explorez la fréquence et les quantités d'eau adaptées à chaque culture, des oliveraies aux potagers." },
+      "management": { "title": "Gestion des cultures", "text": "Planifiez semis, entretien et récolte avec des conseils généraux à adapter à vos propres conditions." }
+    }
+  },
+  "about": {
+    "eyebrow": "À propos d'AgriAI",
+    "title": "Une IA pratique pour les décisions agricoles du quotidien.",
+    "text": "AgriAI est un projet universitaire qui met un grand modèle de langage au service de l'agriculture. Une application web React dialogue avec un backend distinct, qui interroge à son tour un service LLM distant : les questions sur les cultures, le sol et l'irrigation trouvent ainsi une réponse dans un simple chat.",
+    "missionLabel": "Notre mission",
+    "mission": "Mettre des conseils agricoles clairs et pratiques à la portée de toute personne qui cultive, dans la langue qu'elle parle.",
+    "facts": {
+      "languages": { "value": "3", "label": "Langues", "text": "Anglais, français, arabe" },
+      "topics": { "value": "5", "label": "Thèmes", "text": "Maladies, sol, irrigation, cultures, durabilité" },
+      "roles": { "value": "2", "label": "Rôles", "text": "Agriculteurs et développeurs" },
+      "llm": { "value": "1", "label": "LLM distant", "text": "Derrière un backend distinct" }
+    },
+    "globeLabel": "Illustration décorative d'un réseau connecté sur un globe",
+    "globeNote": "Illustration décorative"
+  },
+  "expertise": {
+    "eyebrow": "Notre expertise",
+    "title": "Là où l'agriculture rencontre la technologie.",
+    "lead": "Quatre domaines structurent la plateforme. Certains font déjà partie d'AgriAI, d'autres sont des pistes futures, et chacun est signalé comme tel.",
+    "status": { "foundation": "Fondation", "active": "Dans la plateforme", "planned": "Prévu" },
+    "items": {
+      "agronomy": { "title": "Expertise agricole", "text": "La connaissance des cultures, des sols, de l'eau et des pratiques saisonnières guide les questions préparées et les réponses visées." },
+      "ai": { "title": "IA et apprentissage automatique", "text": "Un grand modèle de langage, accessible via un service distant, transforme les questions en conseils lisibles et utiles." },
+      "gis": { "title": "SIG et télédétection", "text": "Cartes de parcelles, imagerie satellite et indices de végétation sont une piste d'évolution possible. Ils ne font pas partie de la plateforme actuelle." },
+      "agritech": { "title": "Solutions agritech", "text": "Une expérience de chat claire pour les agriculteurs et un tableau de bord de supervision pour les développeurs rendent la technologie utilisable et mesurable." }
+    }
+  },
+  "cta": {
+    "title": "Prêt pour votre première question ?",
+    "text": "Créez un compte pour discuter avec l'assistant, conserver votre historique et passer de l'anglais au français ou à l'arabe à tout moment.",
+    "primary": "Créer votre compte",
+    "login": "Se connecter",
+    "openAssistant": "Ouvrir l'assistant"
+  },
+  "footer": {
+    "tagline": "Un assistant propulsé par l'IA pour une agriculture plus intelligente et plus durable.",
+    "platform": "Plateforme",
+    "account": "Compte",
+    "project": "Projet",
+    "login": "Se connecter",
+    "register": "Créer un compte",
+    "assistant": "Assistant IA",
+    "projectText": "Un projet universitaire sur la génération de texte avec un service LLM distant.",
+    "projectLangs": "Disponible en anglais, français et arabe.",
+    "copyright": "© {{year}} AgriAI. Réalisé à des fins académiques.",
+    "disclaimer": "Les réponses de l'IA sont fournies à titre informatif. Vérifiez toujours les décisions importantes auprès d'un expert local."
+  }
+},
+  "meta": { "title": "AgriAI | Cultivez plus intelligemment avec l'IA" },
+  "language": { "label": "Langue" },
+  "nav": {
+    "home": "Accueil",
+    "about": "À propos",
+    "features": "Fonctionnalités",
+    "login": "Connexion",
+    "openAssistant": "Ouvrir l'assistant",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
+  },
+  "footer": {
+    "tagline": "Un assistant propulsé par l'IA pour une agriculture plus intelligente et plus durable.",
+    "platform": "Plateforme",
+    "features": "Fonctionnalités",
+    "about": "À propos",
+    "login": "Connexion",
+    "createAccount": "Créer un compte",
+    "project": "Projet",
+    "projectText": "Projet universitaire : plateforme de génération de texte avec un service LLM distant.",
+    "copyright": "© {{year}} AgriAI. Réalisé à des fins académiques."
+  },
+  "hero": {
+    "badge": "L'IA au service de l'agriculture moderne",
+    "title": "Cultivez plus intelligemment avec l'IA.",
+    "subtitle": "Votre compagnon intelligent pour une agriculture plus intelligente et plus durable.",
+    "getStarted": "Commencer",
+    "exploreFeatures": "Découvrir les fonctionnalités"
+  },
+  "features": {
+    "eyebrow": "Fonctionnalités",
+    "title": "Tout ce qu'il faut pour cultiver en toute confiance",
+    "items": {
+      "disease": { "title": "Maladies des cultures", "text": "Apprenez à reconnaître les maladies et ravageurs courants et comment réagir." },
+      "soil": { "title": "Santé et fertilité du sol", "text": "Comprenez les types de sol, les nutriments et les moyens d'améliorer la fertilité au fil du temps." },
+      "irrigation": { "title": "Recommandations d'irrigation", "text": "Obtenez des conseils sur la fréquence et les méthodes d'arrosage selon les cultures." },
+      "management": { "title": "Gestion des cultures", "text": "Des conseils de planification, de plantation et de récolte adaptés à vos questions." },
+      "sustainable": { "title": "Pratiques durables", "text": "Découvrez des méthodes qui protègent durablement vos terres, votre eau et vos rendements." }
+    }
+  },
+  "about": {
+    "eyebrow": "À propos d'AgriAI",
+    "title": "Une technologie au côté de l'agriculteur",
+    "text": "AgriAI met la puissance de l'intelligence artificielle au service de vos décisions agricoles quotidiennes. Que vous cultiviez des tomates, du blé ou des olives, posez vos questions sur les maladies, le sol, l'irrigation et les pratiques durables et recevez des conseils utiles en quelques secondes.",
+    "imageAlt": "Champ de cultures verdoyant",
+    "point1": "Posez vos questions en langage courant et obtenez des réponses claires et pratiques",
+    "point2": "Historique des conversations conservé pour retrouver vos conseils précédents",
+    "point3": "Propulsé par un service distant de grand modèle de langage"
+  },
+  "cta": {
+    "title": "Prêt à cultiver plus intelligemment ?",
+    "text": "Créez un compte gratuit et posez votre première question agricole dès aujourd'hui.",
+    "button": "Créer votre compte"
+  },
+  "auth": {
+    "asideText": "Posez vos questions sur les cultures, le sol et l'irrigation, et conservez l'historique de vos conversations.",
+    "fields": {
+      "email": "E-mail",
+      "password": "Mot de passe",
+      "username": "Nom d'utilisateur",
+      "confirmPassword": "Confirmer le mot de passe",
+      "showPassword": "Afficher le mot de passe",
+      "hidePassword": "Masquer le mot de passe"
+    },
+    "login": {
+      "title": "Bon retour",
+      "subtitle": "Connectez-vous pour accéder à votre assistant AgriAI.",
+      "passwordPlaceholder": "Votre mot de passe",
+      "submit": "Se connecter",
+      "submitting": "Connexion…",
+      "newHere": "Nouveau sur AgriAI ?",
+      "createAccount": "Créer un compte",
+      "registered": "Compte créé avec succès. Vous pouvez maintenant vous connecter.",
+      "demoTitle": "Comptes de démonstration (mode simulation)",
+      "demoUser": "Utilisateur",
+      "demoDeveloper": "Développeur"
+    },
+    "register": {
+      "title": "Créez votre compte",
+      "subtitle": "Rejoignez AgriAI et posez vos questions agricoles.",
+      "passwordPlaceholder": "Au moins 8 caractères",
+      "confirmPlaceholder": "Répétez votre mot de passe",
+      "submit": "Créer le compte",
+      "submitting": "Création du compte…",
+      "haveAccount": "Vous avez déjà un compte ?",
+      "loginLink": "Se connecter"
+    }
+  },
+  "validation": {
+    "emailRequired": "L'e-mail est obligatoire.",
+    "emailInvalid": "Saisissez une adresse e-mail valide.",
+    "usernameRequired": "Le nom d'utilisateur est obligatoire.",
+    "usernameMin": "Le nom d'utilisateur doit contenir au moins 3 caractères.",
+    "usernameMax": "Le nom d'utilisateur ne doit pas dépasser 30 caractères.",
+    "usernameChars": "Utilisez uniquement des lettres, des chiffres et des underscores.",
+    "passwordRequired": "Le mot de passe est obligatoire.",
+    "passwordMin": "Le mot de passe doit contenir au moins 8 caractères.",
+    "passwordStrength": "Le mot de passe doit contenir au moins une lettre et un chiffre.",
+    "confirmRequired": "Veuillez confirmer votre mot de passe.",
+    "passwordMismatch": "Les mots de passe ne correspondent pas."
+  },
+  "errors": {
+    "invalidCredentials": "E-mail ou mot de passe incorrect.",
+    "emailTaken": "Cet e-mail est déjà utilisé.",
+    "usernameTaken": "Ce nom d'utilisateur est déjà pris.",
+    "generic": "Une erreur s'est produite. Veuillez réessayer.",
+    "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+    "forbidden": "Vous n'avez pas l'autorisation d'effectuer cette action.",
+    "server": "Erreur du serveur. Veuillez réessayer plus tard.",
+    "aiUnavailable": "Le service d'IA est temporairement indisponible. Veuillez réessayer."
+  },
+  "app": {
+    "assistant": "Assistant",
+    "dashboard": "Tableau de bord",
+    "roleUser": "Utilisateur",
+    "roleDeveloper": "Développeur",
+    "logout": "Se déconnecter"
+  },
+  "chat": {
+    "title": "Assistant IA",
+    "greeting": "Bonjour, {{name}}",
+    "welcomeText": "Posez-moi vos questions sur les cultures, le sol, l'irrigation ou l'agriculture durable.",
+    "questions": {
+      "q1": "Comment identifier les maladies du plant de tomate ?",
+      "q2": "Quel type de sol convient le mieux à la culture du blé ?",
+      "q3": "À quelle fréquence faut-il irriguer les oliviers ?",
+      "q4": "Comment améliorer la fertilité du sol ?",
+      "q5": "Quelles sont les méthodes durables pour protéger les cultures ?"
+    },
+    "placeholder": "Posez une question agricole…",
+    "messageLabel": "Message",
+    "send": "Envoyer le message",
+    "hint": "Entrée pour envoyer · Maj+Entrée pour un saut de ligne",
+    "typing": "AgriAI est en train d'écrire",
+    "failedRetry": "Échec de l'envoi. Réessayer",
+    "loadingConversation": "Chargement de la conversation…",
+    "openHistory": "Ouvrir l'historique des conversations",
+    "sidebar": {
+      "ariaLabel": "Historique des conversations",
+      "newConversation": "Nouvelle conversation",
+      "history": "Historique",
+      "loading": "Chargement…",
+      "empty": "Aucune conversation pour l'instant. Posez votre première question !"
+    }
+  },
+"dashboard": {
+  "title": "Tableau de bord développeur",
+  "subtitle": "Surveillez les performances et la fiabilité du service LLM distant.",
+  "mockNotice": "Données d'exemple affichées (mode simulation). Elles seront remplacées par les données de supervision réelles une fois le backend connecté.",
+  "refresh": "Actualiser",
+  "refreshing": "Actualisation…",
+  "retry": "Réessayer",
+  "lastUpdated": "Dernière mise à jour : {{time}}",
+  "empty": "Aucune donnée pour cette période.",
+  "noErrors": "Aucune erreur sur cette période.",
+  "filters": {
+    "label": "Période",
+    "last7": "7 derniers jours",
+    "last30": "30 derniers jours",
+    "last90": "90 derniers jours",
+    "custom": "Personnalisée",
+    "from": "Du",
+    "to": "Au",
+    "errorRequired": "Sélectionnez une date de début et une date de fin.",
+    "errorOrder": "La date de début doit précéder la date de fin.",
+    "errorMax": "La période ne peut pas dépasser {{days}} jours." ,
+    "rps": "{{value}} req/s",
+    "throughput": "Débit",
+    "throughputHint": "Requêtes traitées par seconde",
+    "concurrent": "Requêtes simultanées",
+    "concurrentHint": "Requêtes traitées en même temps",
+    "p95": "Latence P95",
+    "p95Hint": "95 % des requêtes se terminent plus vite que cette valeur",
+    "p99": "Latence P99",
+    "p99Hint": "99 % des requêtes se terminent plus vite que cette valeur",
+    "cpu": "Utilisation du CPU",
+    "cpuHint": "Charge du processeur du serveur",
+    "ram": "Utilisation de la RAM",
+    "ramHint": "Mémoire du serveur utilisée"
+  },
+  "kpi": {
+    "total": "Requêtes totales",
+    "successful": "Requêtes réussies",
+    "failed": "Requêtes échouées",
+    "avgResponse": "Temps de réponse moyen",
+    "successRate": "Taux de réussite",
+    "errorRate": "Taux d'erreur",
+    "ms": "{{value}} ms" ,
+    "groups": { "overview": "Vue d'ensemble", "performance": "Performances et ressources" },
+    "demoBadge": "Données de démonstration"
+  },
+  "charts": {
+    "requestsOverTime": "Requêtes au fil du temps",
+    "latencyOverTime": "Latence de réponse au fil du temps",
+    "successVsFailed": "Requêtes réussies et échouées",
+    "errorsByType": "Erreurs par type",
+    "modelUsage": "Utilisation des modèles"
+  },
+  "series": {
+    "requests": "Requêtes",
+    "successful": "Réussies",
+    "failed": "Échouées",
+    "latency": "Temps de réponse moyen"
+  },
+  "table": {
+    "model": "Modèle",
+    "requests": "Requêtes",
+    "share": "Part",
+    "latency": "Temps de réponse moy."
+  },
+  "errorTypes": {
+    "timeout": "Délai dépassé",
+    "rate_limit": "Limite de débit",
+    "server_error": "Erreur serveur",
+    "invalid_response": "Réponse invalide",
+    "network": "Erreur réseau",
+    "auth_error": "Erreur d'authentification"
+  }
+},
+  "notFound": {
+    "title": "404, page introuvable",
+    "text": "La page que vous recherchez n'existe pas.",
+    "back": "Retour à l'accueil"
+  },
+  "forbidden": {
+    "title": "Accès refusé",
+    "text": "Vous n'avez pas l'autorisation de consulter cette page.",
+    "button": "Aller à l'assistant"
+  },
+  "mock": {
+    "tomato": "Parmi les problèmes courants de la tomate : l'alternariose (anneaux sombres sur les feuilles basses), le mildiou (taches d'aspect détrempé) et l'enroulement des feuilles. Observez la couleur des feuilles, les taches et le dessous du feuillage, et retirez tôt les feuilles infectées.\n\n(Réponse simulée)",
+    "wheat": "Le blé se développe généralement bien dans les sols limoneux ou argilo-limoneux bien drainés, au pH proche de la neutralité. Évitez les terrains détrempés.\n\n(Réponse simulée)",
+    "olive": "L'olivier résiste bien à la sécheresse. Les arbres adultes ont souvent besoin d'arrosages profonds mais espacés, plus fréquents pendant la floraison et la nouaison. Le calendrier dépend du climat et du sol.\n\n(Réponse simulée)",
+    "fertility": "Pour améliorer la fertilité du sol : ajoutez du compost ou du fumier, pratiquez la rotation des cultures, semez des engrais verts et des légumineuses, et analysez votre sol pour n'apporter que les nutriments manquants.\n\n(Réponse simulée)",
+    "sustainable": "La protection durable des cultures comprend la rotation, les variétés résistantes, les insectes auxiliaires, le paillage et des traitements ciblés uniquement si nécessaire.\n\n(Réponse simulée)",
+    "fallback": "Merci pour votre question. Sur la vraie plateforme, un modèle de langage distant répondra ici. Pour l'instant, il s'agit d'une réponse simulée pour tester l'interface.\n\n(Réponse simulée)"
+  }
+}
