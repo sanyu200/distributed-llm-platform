@@ -1,0 +1,70 @@
+{
+  "input": "data\\agriculture\\agriculture_qa.csv",
+  "output": "data\\agriculture\\agriculture_qa_clean.csv",
+  "before": {
+    "rows": 1914,
+    "columns": {
+      "question": "str",
+      "answer": "str"
+    },
+    "missing_by_column": {
+      "question": 0,
+      "answer": 0
+    },
+    "blank_by_column": {
+      "question": 0,
+      "answer": 0
+    },
+    "exact_duplicate_rows": 0,
+    "lengths": {
+      "question": {
+        "min": 11,
+        "mean": 60.45,
+        "median": 58.0,
+        "max": 227
+      },
+      "answer": {
+        "min": 25,
+        "mean": 225.75,
+        "median": 180.0,
+        "max": 1992
+      }
+    }
+  },
+  "after": {
+    "rows": 1914,
+    "columns": {
+      "question": "str",
+      "answer": "str"
+    },
+    "missing_by_column": {
+      "question": 0,
+      "answer": 0
+    },
+    "blank_by_column": {
+      "question": 0,
+      "answer": 0
+    },
+    "exact_duplicate_rows": 0,
+    "lengths": {
+      "question": {
+        "min": 11,
+        "mean": 60.45,
+        "median": 58.0,
+        "max": 227
+      },
+      "answer": {
+        "min": 25,
+        "mean": 225.75,
+        "median": 180.0,
+        "max": 1992
+      }
+    }
+  },
+  "removed_rows": 0,
+  "operations": [
+    "trimmed leading and trailing whitespace in question and answer",
+    "removed rows with a blank question or answer",
+    "removed exact duplicate question-answer pairs after trimming"
+  ]
+}

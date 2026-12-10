@@ -1,4 +1,6 @@
-fastapi
-uvicorn[standard]
-groq
-python-dotenv
+﻿chromadb==1.5.9
+fastapi==0.165.1
+groq==1.7.0
+numpy==2.5.5
+python-dotenv==1.2.4
+uvicorn[standard]==0.55.0
