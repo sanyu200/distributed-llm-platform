@@ -1,73 +1,103 @@
 import apiClient from './apiClient'
 import { ENDPOINTS } from './endpoints'
+import { loadSession } from './tokenStorage'
 import * as mockChat from './mock/mockChat'
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
+// Separate flag so chat can use the real gateway while login still uses the mock.
+const USE_MOCK = import.meta.env.VITE_USE_MOCK_CHAT === 'true'
 
 /* ------------------------------------------------------------------
-   ADAPTERS: backend format <-> our internal format.
-   TODO(teammate): adjust all of these to the real API contract.
+   The gateway only has POST /generate (no conversations, no history).
+   So: the ANSWER comes from the gateway, and the conversation HISTORY
+   is kept in this browser (localStorage), one bucket per user.
    ------------------------------------------------------------------ */
-function toConversation(raw) {
-  return {
-    id: raw.id,
-    title: raw.title,
-    createdAt: raw.created_at,
-    updatedAt: raw.updated_at,
+
+// One id per browser tab session = one "visitor" in the dashboard.
+function getSessionId() {
+  try {
+    let id = sessionStorage.getItem('agriai.sessionId')
+    if (!id) {
+      id = crypto.randomUUID()
+      sessionStorage.setItem('agriai.sessionId', id)
+    }
+    return id
+  } catch {
+    return 'anonymous'
   }
 }
 
-function toMessage(raw) {
-  return {
-    id: raw.id,
-    sender: raw.sender, // 'user' | 'assistant'
-    content: raw.content,
-    createdAt: raw.created_at,
+function storageKey() {
+  const id = loadSession()?.user?.id ?? 'anonymous'
+  return `agriai.chat.${id}`
+}
+
+function read() {
+  try {
+    const raw = localStorage.getItem(storageKey())
+    return raw ? JSON.parse(raw) : { conversations: [], messages: {} }
+  } catch {
+    return { conversations: [], messages: {} }
   }
 }
 
-// What we send when the user submits a message.
-// conversationId is null when starting a new conversation.
-function toSendPayload({ conversationId, content }) {
-  return { conversation_id: conversationId, content }
-}
-
-// Must return { conversation, userMessage, assistantMessage }.
-function toSendResult(data) {
-  return {
-    conversation: toConversation(data.conversation),
-    userMessage: toMessage(data.user_message),
-    assistantMessage: toMessage(data.assistant_message),
+function write(data) {
+  try {
+    localStorage.setItem(storageKey(), JSON.stringify(data))
+  } catch {
+    // storage full or blocked: the chat still works, history just won't persist
   }
 }
-/* ------------------------------------------------------------------ */
 
-function assertConfigured(path, name) {
-  if (!path) {
-    throw new Error(
-      `The "${name}" endpoint is not configured yet. Set it in src/services/endpoints.js or use VITE_USE_MOCK=true.`,
-    )
-  }
-}
+const newId = () => `${Date.now()}${Math.floor(Math.random() * 1000)}`
 
 export async function listConversations() {
   if (USE_MOCK) return mockChat.listConversations()
-  assertConfigured(ENDPOINTS.listConversations, 'listConversations')
-  const { data } = await apiClient.get(ENDPOINTS.listConversations)
-  return data.map(toConversation)
+  const { conversations } = read()
+  return [...conversations].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 }
 
 export async function getMessages(conversationId) {
   if (USE_MOCK) return mockChat.getMessages(conversationId)
-  const path = ENDPOINTS.getMessages(conversationId)
-  assertConfigured(path, 'getMessages')
-  const { data } = await apiClient.get(path)
-  return data.map(toMessage)
+  return read().messages[conversationId] ?? []
 }
 
-export async function sendMessage(args) {
-  if (USE_MOCK) return mockChat.sendMessage(args)
-  assertConfigured(ENDPOINTS.sendMessage, 'sendMessage')
-  const { data } = await apiClient.post(ENDPOINTS.sendMessage, toSendPayload(args))
-  return toSendResult(data)
+export async function sendMessage({ conversationId, content }) {
+  if (USE_MOCK) return mockChat.sendMessage({ conversationId, content })
+
+  // 1) Ask the gateway. If it fails, axios throws and errors.js turns it into a message.
+  const { data } = await apiClient.post(ENDPOINTS.sendMessage, {
+    prompt: content,
+    question: content,
+    session_id: getSessionId(),
+  })
+
+  // 2) Save the exchange in the local history.
+  const store = read()
+  const userTime = new Date().toISOString()
+
+  let conversation = store.conversations.find((c) => c.id === conversationId)
+  if (!conversation) {
+    conversation = {
+      id: newId(),
+      title: content.length > 40 ? `${content.slice(0, 40)}…` : content,
+      createdAt: userTime,
+      updatedAt: userTime,
+    }
+    store.conversations.push(conversation)
+    store.messages[conversation.id] = []
+  }
+
+  const userMessage = { id: newId(), sender: 'user', content, createdAt: userTime }
+  const assistantMessage = {
+    id: data.request_id || newId(),
+    sender: 'assistant',
+    content: data.text,
+    createdAt: data.timestamp || new Date().toISOString(),
+  }
+
+  store.messages[conversation.id].push(userMessage, assistantMessage)
+  conversation.updatedAt = assistantMessage.createdAt
+  write(store)
+
+  return { conversation, userMessage, assistantMessage }
 }

@@ -15,7 +15,7 @@ log = logging.getLogger("agricol.metrics")
 
 
 # ------------------------------------------------------------------ writes
-async def record_request(*, request_id, session_id, endpoint, status_code,
+async def record_request(*, request_id, session_id, user_id, endpoint, status_code,
                          latency_ms, error_type, extra) -> None:
     """One row in request_logs (called by the middleware, after the response is ready)."""
     try:
@@ -24,10 +24,10 @@ async def record_request(*, request_id, session_id, endpoint, status_code,
             return
         await pool.execute(
             """INSERT INTO request_logs
-                   (request_id, session_id, endpoint, status_code, latency_ms, error_type,
+                   (request_id, session_id, user_id, endpoint, status_code, latency_ms, error_type,
                     max_tokens, temperature, model, llm_latency_ms, prompt_chars)
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)""",
-            request_id, session_id, endpoint, status_code, latency_ms, error_type,
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)""",
+            request_id, session_id, user_id, endpoint, status_code, latency_ms, error_type,
             extra.get("max_tokens"), extra.get("temperature"), extra.get("model"),
             extra.get("llm_latency_ms"), extra.get("prompt_chars"),
         )
@@ -35,7 +35,8 @@ async def record_request(*, request_id, session_id, endpoint, status_code,
         log.warning("Could not save request log: %s", exc)
 
 
-async def save_question(*, request_id, session_id, question, topic, answer_len, used_rag=False) -> None:
+async def save_question(*, request_id, session_id, user_id, question, topic, answer_len,
+                        used_rag=False) -> None:
     """One row in questions (called in the background, after the user got the answer)."""
     try:
         pool = await db.get_pool()
@@ -43,10 +44,10 @@ async def save_question(*, request_id, session_id, question, topic, answer_len, 
             return
         await pool.execute(
             """INSERT INTO questions
-                   (request_id, session_id, question, topic, question_len, answer_len, used_rag)
-               VALUES ($1, $2, $3, $4, $5, $6, $7)
+                   (request_id, session_id, user_id, question, topic, question_len, answer_len, used_rag)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
                ON CONFLICT (request_id) DO NOTHING""",
-            request_id, session_id, question, topic, len(question), answer_len, used_rag,
+            request_id, session_id, user_id, question, topic, len(question), answer_len, used_rag,
         )
     except Exception as exc:  # noqa: BLE001
         log.warning("Could not save question: %s", exc)

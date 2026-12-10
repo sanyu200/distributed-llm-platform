@@ -1,10 +1,10 @@
 """AgriLLM gateway (Member 1).
 
-Streamlit  ->  this API  ->  LLM service
+Frontend  ->  this API  ->  LLM service
                   |
                   +-> PostgreSQL (request_logs, questions)  ->  /metrics/*  ->  dashboard
 
-Contract with the frontend (unchanged): GET /health, POST /generate,
+Contract with the frontend: GET /health, POST /generate,
 errors as {"error": {"code", "message"}}.
 """
 import asyncio
@@ -14,12 +14,13 @@ import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
-from fastapi import BackgroundTasks, FastAPI, Query, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import config, db, llm_client, metrics, topics
+from . import auth, config, db, llm_client, metrics, topics
 from .errors import AppError
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -38,6 +39,7 @@ def fire_and_forget(coro) -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    auth.check_config()          # refuse to start without a strong JWT_SECRET
     await db.startup()
     await llm_client.startup()
     yield
@@ -46,6 +48,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="AgriLLM Gateway", lifespan=lifespan)
+app.include_router(auth.router)       # POST /auth/register, POST /auth/login
 
 
 # ============================================================ error handling
@@ -74,7 +77,7 @@ async def unexpected_handler(request: Request, exc: Exception):
 # ============================================================ middleware
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
-    """The 'security guard': gives every request a ticket number (request_id), starts a timer,
+    """Gives every request a ticket number (request_id), starts a timer,
     and writes one row in request_logs when the response is ready.
     Background tasks run AFTER the response, so they are not part of the measured latency."""
     if request.url.path not in LOGGED_PATHS:
@@ -99,12 +102,24 @@ async def log_requests(request: Request, call_next):
         fire_and_forget(metrics.record_request(
             request_id=state.request_id,
             session_id=state.extra.get("session_id"),
+            user_id=state.extra.get("user_id"),
             endpoint=request.url.path,
             status_code=status,
             latency_ms=(time.perf_counter() - state.t0) * 1000,
             error_type=state.error_code,
             extra=state.extra,
         ))
+
+
+# CORS: added AFTER log_requests so it is the outermost layer (it also covers error responses).
+# Needed because the React app runs in a browser on another port.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["X-Request-ID"],
+)
 
 
 # ============================================================ endpoints
@@ -117,18 +132,20 @@ class GenerateRequest(BaseModel):
     question: str | None = Field(None, max_length=2000)   # what the user typed (the prompt may be a long template)
 
 
-async def classify_and_save_question(request_id, session_id, question, answer_len) -> None:
+async def classify_and_save_question(request_id, session_id, user_id, question, answer_len) -> None:
     """Runs AFTER the user already has the answer."""
     topic = await topics.classify(question)
-    await metrics.save_question(request_id=request_id, session_id=session_id, question=question,
-                                topic=topic, answer_len=answer_len)
+    await metrics.save_question(request_id=request_id, session_id=session_id, user_id=user_id,
+                                question=question, topic=topic, answer_len=answer_len)
 
 
 @app.post("/generate")
-async def generate(req: GenerateRequest, request: Request, background_tasks: BackgroundTasks):
+async def generate(req: GenerateRequest, request: Request, background_tasks: BackgroundTasks,
+                   user: auth.CurrentUser = Depends(auth.get_current_user)):
     state = request.state
     prompt = req.prompt.strip()
-    state.extra.update(session_id=req.session_id, prompt_chars=len(prompt),
+    # user.id comes from the signed token, never from the request body.
+    state.extra.update(session_id=req.session_id, user_id=user.id, prompt_chars=len(prompt),
                        max_tokens=req.max_tokens, temperature=req.temperature)
 
     if not prompt:
@@ -158,7 +175,7 @@ async def generate(req: GenerateRequest, request: Request, background_tasks: Bac
     # Analytics are scheduled, not awaited: the user gets the answer first.
     question = (req.question or prompt)[:500]
     background_tasks.add_task(classify_and_save_question,
-                              state.request_id, req.session_id, question, len(result.text))
+                              state.request_id, req.session_id, user.id, question, len(result.text))
 
     return {
         "request_id": state.request_id,
@@ -180,16 +197,16 @@ async def health():
     }
 
 
-@app.get("/metrics/requests")
+@app.get("/metrics/requests", dependencies=[Depends(auth.require_admin)])
 async def metrics_requests(limit: int = Query(500, ge=1, le=5000)):
     return await metrics.get_requests(limit)
 
 
-@app.get("/metrics/summary")
+@app.get("/metrics/summary", dependencies=[Depends(auth.require_admin)])
 async def metrics_summary(minutes: int | None = Query(None, ge=1, description="Only the last N minutes")):
     return await metrics.get_summary(minutes)
 
 
-@app.get("/metrics/topics")
+@app.get("/metrics/topics", dependencies=[Depends(auth.require_admin)])
 async def metrics_topics():
     return await metrics.get_topics()

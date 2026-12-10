@@ -1,17 +1,18 @@
-// TODO(teammate): fill in from the backend API documentation.
+// Routes of the AgriLLM gateway (FastAPI, port 8000).
+// The gateway now has /auth/login and /auth/register.
+// Conversations are still kept in the browser (localStorage), so those stay empty.
 export const ENDPOINTS = {
-  login: '',
-  register: '',
+  login: '/auth/login',
+  register: '/auth/register',
 
-  // Chat. Entries that need an id are functions so the teammate can build the path.
   listConversations: '',
   getMessages: (conversationId) => '', // eslint-disable-line no-unused-vars
-  sendMessage: '',
+  sendMessage: '/generate',
 
-  // Developer dashboard. Merge or remove these if the backend returns everything
-  // from a single endpoint. monitoringModels may stay empty if unavailable.
-  monitoringSummary: '',
-  monitoringTimeseries: '',
-  monitoringErrors: '',
-  monitoringModels: '',
+  // /metrics/requests returns raw rows: the frontend builds the charts from them.
+  monitoringSummary: '/metrics/summary',
+  monitoringTimeseries: '/metrics/requests',
+  monitoringErrors: '/metrics/requests',
+  monitoringModels: '/metrics/requests',
+  monitoringTopics: '/metrics/topics',
 }

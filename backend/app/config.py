@@ -5,7 +5,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/agricol")
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:0000@localhost:5432/agricol")
+
+# Authentication. JWT_SECRET has NO default on purpose: put a long random value in .env
+# (python -c "import secrets; print(secrets.token_urlsafe(48))"). The app refuses to start without it.
+JWT_SECRET = os.getenv("JWT_SECRET", "")
+JWT_ALGORITHM = "HS256"
+JWT_EXPIRE_MINUTES = int(os.getenv("JWT_EXPIRE_MINUTES", "60"))
 
 # "fake" = simulated answers (no llm-service needed), "http" = call the real llm-service
 LLM_MODE = os.getenv("LLM_MODE", "fake").lower()

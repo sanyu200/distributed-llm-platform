@@ -3,7 +3,8 @@ import { getToken } from './tokenStorage'
 
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
-  timeout: 15000,
+  // Must stay ABOVE the gateway's LLM_TIMEOUT_S (25 s) so users see its clean TIMEOUT message.
+  timeout: 30000,
 })
 
 // Attach the token to every outgoing request.

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Sprout, User, RotateCcw } from 'lucide-react'
+import ReactMarkdown from 'react-markdown' // <--- ADD THIS
 import { formatTime } from '../../utils/format'
 
 export default function MessageBubble({ message, onRetry }) {
@@ -12,8 +13,12 @@ export default function MessageBubble({ message, onRetry }) {
         {isUser ? <User size={16} /> : <Sprout size={16} />}
       </span>
       <div className="msg__body">
-        {/* dir="auto": each message aligns by its own language, whatever the UI language */}
-        <div className="msg__bubble" dir="auto">{message.content}</div>
+        
+        {/* CHANGED THIS LINE 👇 */}
+        <div className="msg__bubble" dir="auto">
+          <ReactMarkdown>{message.content}</ReactMarkdown>
+        </div>
+
         <div className="msg__meta">
           {message.failed ? (
             <button className="msg__retry" onClick={() => onRetry(message)}>

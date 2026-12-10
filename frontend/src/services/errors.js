@@ -1,5 +1,16 @@
 // Returns { message, fieldErrors }. `message` is a translation key (or a raw
 // backend message): the UI translates it when displayed.
+
+// Error codes sent by the gateway: { "error": { "code": "...", "message": "..." } }
+const GATEWAY_CODES = {
+  TIMEOUT: 'errors.aiUnavailable',
+  LLM_UNAVAILABLE: 'errors.aiUnavailable',
+  OVERLOADED: 'errors.aiUnavailable',
+  INTERNAL_ERROR: 'errors.server',
+  DB_UNAVAILABLE: 'errors.server',
+  DB_SCHEMA: 'errors.server',
+}
+
 export function normalizeError(error) {
   // Errors thrown by our own code or by the mock service
   if (!error?.response && !error?.request) {
@@ -16,9 +27,15 @@ export function normalizeError(error) {
 
   const { status, data } = error.response
 
-  // TODO(teammate): adapt to the backend's error format. FastAPI commonly
-  // sends { "detail": "..." }. Ask for stable error CODES (e.g. "EMAIL_TAKEN")
-  // so we can translate them. A raw "detail" text can only be shown as-is.
+  // 1) Gateway format: { error: { code, message } } -> translated by code
+  const gatewayCode = data?.error?.code
+  if (gatewayCode && GATEWAY_CODES[gatewayCode]) {
+    return { message: GATEWAY_CODES[gatewayCode], fieldErrors: {} }
+  }
+  // Other gateway errors (e.g. INVALID_PROMPT): show its own message as-is
+  const gatewayMessage = typeof data?.error?.message === 'string' ? data.error.message : null
+
+  // 2) FastAPI default format: { detail: "..." }
   const detail = typeof data?.detail === 'string' ? data.detail : null
 
   const fallback =
@@ -29,5 +46,8 @@ export function normalizeError(error) {
 
   // For 401/403/5xx we prefer our translated text over the backend's English.
   const preferFallback = status === 401 || status === 403 || status >= 500
-  return { message: preferFallback ? fallback : detail || fallback, fieldErrors: {} }
+  return {
+    message: preferFallback ? fallback : gatewayMessage || detail || fallback,
+    fieldErrors: {},
+  }
 }

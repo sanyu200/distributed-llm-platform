@@ -78,8 +78,7 @@ async def classify_topic(text: str, topics: list[str]) -> str:
 
 # ---------------------------------------------------------------- real service
 async def _generate_http(prompt, max_tokens, temperature) -> LLMResult:
-    # TODO(M2): adjust the path and JSON field names to the real llm-service.
-    # For now we assume it follows the same contract as our own /generate endpoint.
+    # The llm-service answers with {"response": "...", "model": "..."}.
     try:
         r = await _client.post("/generate", json={
             "prompt": prompt, "max_tokens": max_tokens, "temperature": temperature,
@@ -90,11 +89,15 @@ async def _generate_http(prompt, max_tokens, temperature) -> LLMResult:
         raise LLMUnavailable(str(exc)) from exc
 
     if r.status_code != 200:
-        raise LLMUnavailable(f"llm-service answered HTTP {r.status_code}")
+        raise LLMUnavailable(f"llm-service answered HTTP {r.status_code}: {r.text[:200]}")
     try:
         data = r.json()
-        return LLMResult(text=data["text"], model=data.get("model", "unknown"))
-    except (ValueError, KeyError, TypeError) as exc:
+        # Accept "response" (current llm-service) or "text" (our own contract).
+        text = data.get("response") or data.get("text")
+        if not text:
+            raise KeyError("response")
+        return LLMResult(text=text, model=data.get("model", "unknown"))
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise LLMUnavailable("llm-service returned an unexpected response") from exc
 
 

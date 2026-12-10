@@ -3,3 +3,5 @@ uvicorn[standard]
 asyncpg
 httpx
 python-dotenv
+argon2-cffi
+PyJWT

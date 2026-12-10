@@ -3,96 +3,153 @@ import { ENDPOINTS } from './endpoints'
 import * as mockDashboard from './mock/mockDashboard'
 import { sanitizeAdvanced } from '../utils/metrics'
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
+// Separate flag so the dashboard can use the real gateway while login still uses the mock.
+const USE_MOCK = import.meta.env.VITE_USE_MOCK_DASHBOARD === 'true'
 
 /* ------------------------------------------------------------------
-   ADAPTERS: backend format -> our internal format.
-   TODO(teammate): adjust all of these to the real API contract.
-   If the backend returns everything in one response, replace the
-   Promise.all below with a single call and split the result.
+   The gateway's GET /metrics/requests returns raw rows (one per request):
+   { timestamp, status: 'success'|'error', error_code, latency_ms, model, ... }
+   It cannot filter by date, so we ask for the last 5000 rows and build
+   every number and chart HERE, for the selected date range.
    ------------------------------------------------------------------ */
 
-// Query parameters sent with every monitoring request. range = { from, to }
-// as 'YYYY-MM-DD' strings. Rename or reformat to match the backend.
-function toParams({ from, to }) {
-  return { from, to }
+const pad = (n) => String(n).padStart(2, '0')
+
+// ISO timestamp -> 'YYYY-MM-DD' in the user's local time
+function localDate(iso) {
+  const d = new Date(iso)
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
-// The six optional performance metrics. Any field the backend does not
-// provide can be left undefined: its card is then hidden automatically.
-// Units expected here: throughput in requests/second, latencies in
-// milliseconds, CPU and RAM as a percentage from 0 to 100 (convert here if
-// the backend sends a 0 to 1 ratio). The field names are placeholders.
-// If these come from a different endpoint, merge them in getDashboard.
-function toAdvanced(raw) {
+function avg(nums) {
+  return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0
+}
+
+// Nearest-rank percentile on a list of numbers.
+function percentile(nums, p) {
+  if (!nums.length) return undefined
+  const sorted = [...nums].sort((a, b) => a - b)
+  const idx = Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)
+  return sorted[Math.max(0, idx)]
+}
+
+// All days from..to (inclusive) so charts have no holes. Capped for safety.
+function eachDay(from, to) {
+  const days = []
+  const cur = new Date(`${from}T12:00:00`)
+  const end = new Date(`${to}T12:00:00`)
+  while (cur <= end && days.length < 400) {
+    days.push(localDate(cur.toISOString()))
+    cur.setDate(cur.getDate() + 1)
+  }
+  return days
+}
+
+function buildSummary(rows) {
+  const ok = rows.filter((r) => r.status === 'success')
+  const okLatencies = ok.map((r) => r.latency_ms)
+
+  // Throughput = requests per second over the time the rows actually span.
+  let throughputRps
+  if (rows.length > 1) {
+    const first = new Date(rows[0].timestamp).getTime()
+    const last = new Date(rows[rows.length - 1].timestamp).getTime()
+    const seconds = (last - first) / 1000
+    if (seconds > 0) throughputRps = rows.length / seconds
+  }
+
   return {
-    throughputRps: raw.throughput_rps,
-    concurrentRequests: raw.concurrent_requests,
-    p95LatencyMs: raw.p95_latency_ms,
-    p99LatencyMs: raw.p99_latency_ms,
-    cpuPercent: raw.cpu_percent,
-    ramPercent: raw.ram_percent,
+    totalRequests: rows.length,
+    successfulRequests: ok.length,
+    failedRequests: rows.length - ok.length,
+    avgLatencyMs: Math.round(avg(okLatencies)),
+    advanced: {
+      throughputRps,
+      concurrentRequests: undefined, // not provided by the gateway -> card hidden
+      p95LatencyMs: percentile(okLatencies, 95),
+      p99LatencyMs: percentile(okLatencies, 99),
+      cpuPercent: undefined, // not provided by the gateway -> card hidden
+      ramPercent: undefined, // not provided by the gateway -> card hidden
+    },
   }
 }
 
-function toSummary(raw) {
-  return {
-    totalRequests: raw.total_requests,
-    successfulRequests: raw.successful_requests,
-    failedRequests: raw.failed_requests,
-    avgLatencyMs: raw.avg_latency_ms,
-    advanced: toAdvanced(raw),
+function buildTimeseries(rows, range) {
+  const byDay = new Map()
+  const dates = range?.from && range?.to ? eachDay(range.from, range.to) : []
+  dates.forEach((d) => byDay.set(d, { total: 0, successful: 0, failed: 0, latencies: [] }))
+
+  for (const r of rows) {
+    const d = localDate(r.timestamp)
+    if (!byDay.has(d)) byDay.set(d, { total: 0, successful: 0, failed: 0, latencies: [] })
+    const day = byDay.get(d)
+    day.total += 1
+    if (r.status === 'success') {
+      day.successful += 1
+      day.latencies.push(r.latency_ms)
+    } else {
+      day.failed += 1
+    }
   }
+
+  return [...byDay.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, v]) => ({
+      date,
+      total: v.total,
+      successful: v.successful,
+      failed: v.failed,
+      avgLatencyMs: Math.round(avg(v.latencies)),
+    }))
 }
 
-// One entry per day: { date: 'YYYY-MM-DD', total, successful, failed, avgLatencyMs }
-function toTimeseries(raw) {
-  return raw.map((p) => ({
-    date: p.date,
-    total: p.total,
-    successful: p.successful,
-    failed: p.failed,
-    avgLatencyMs: p.avg_latency_ms,
-  }))
-}
-
-// type should be a stable code (e.g. "timeout"). Known codes are translated.
-function toErrors(raw) {
-  return raw.map((e) => ({ type: e.error_type, count: e.count }))
-}
-
-function toModels(raw) {
-  return raw.map((m) => ({ model: m.model_name, requests: m.requests, avgLatencyMs: m.avg_latency_ms }))
-}
-/* ------------------------------------------------------------------ */
-
-function assertConfigured(path, name) {
-  if (!path) {
-    throw new Error(
-      `The "${name}" endpoint is not configured yet. Set it in src/services/endpoints.js or use VITE_USE_MOCK=true.`,
-    )
+// type = stable lowercase code, e.g. "timeout", "llm_unavailable", "overloaded"
+function buildErrors(rows) {
+  const counts = new Map()
+  for (const r of rows) {
+    if (r.status !== 'error') continue
+    const type = (r.error_code || 'unknown').toLowerCase()
+    counts.set(type, (counts.get(type) || 0) + 1)
   }
+  return [...counts.entries()]
+    .map(([type, count]) => ({ type, count }))
+    .sort((a, b) => b.count - a.count)
+}
+
+function buildModels(rows) {
+  const byModel = new Map()
+  for (const r of rows) {
+    if (!r.model) continue // failed requests have no model
+    if (!byModel.has(r.model)) byModel.set(r.model, [])
+    byModel.get(r.model).push(r.latency_ms)
+  }
+  return [...byModel.entries()]
+    .map(([model, latencies]) => ({
+      model,
+      requests: latencies.length,
+      avgLatencyMs: Math.round(avg(latencies)),
+    }))
+    .sort((a, b) => b.requests - a.requests)
 }
 
 async function fetchReal(range) {
-  assertConfigured(ENDPOINTS.monitoringSummary, 'monitoringSummary')
-  assertConfigured(ENDPOINTS.monitoringTimeseries, 'monitoringTimeseries')
-  assertConfigured(ENDPOINTS.monitoringErrors, 'monitoringErrors')
+  const { data } = await apiClient.get(ENDPOINTS.monitoringTimeseries, {
+    params: { limit: 5000 },
+  })
 
-  const params = toParams(range)
-  const [summary, timeseries, errors, models] = await Promise.all([
-    apiClient.get(ENDPOINTS.monitoringSummary, { params }),
-    apiClient.get(ENDPOINTS.monitoringTimeseries, { params }),
-    apiClient.get(ENDPOINTS.monitoringErrors, { params }),
-    // Model usage is optional ("if available").
-    ENDPOINTS.monitoringModels ? apiClient.get(ENDPOINTS.monitoringModels, { params }) : null,
-  ])
+  // Keep only the rows inside the selected date range.
+  const rows = data.filter((r) => {
+    const d = localDate(r.timestamp)
+    if (range?.from && d < range.from) return false
+    if (range?.to && d > range.to) return false
+    return true
+  })
 
   return {
-    summary: toSummary(summary.data),
-    timeseries: toTimeseries(timeseries.data),
-    errorsByType: toErrors(errors.data),
-    modelUsage: models ? toModels(models.data) : [],
+    summary: buildSummary(rows),
+    timeseries: buildTimeseries(rows, range),
+    errorsByType: buildErrors(rows),
+    modelUsage: buildModels(rows),
   }
 }
 
