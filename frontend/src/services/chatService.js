@@ -1,82 +1,108 @@
+
 import apiClient from './apiClient'
 import { ENDPOINTS } from './endpoints'
 import * as mockChat from './mock/mockChat'
 import { LLM_TIMEOUT_MS } from '../config'
+import { loadSession } from './tokenStorage'
+
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
-/* ------------------------------------------------------------------
-   ADAPTERS: backend format <-> our internal format.
-   TODO(teammate): adjust all of these to the real API contract.
-   ------------------------------------------------------------------ */
-function toConversation(raw) {
-  return {
-    id: raw.id,
-    title: raw.title,
-    createdAt: raw.created_at,
-    updatedAt: raw.updated_at,
+// Keep live chat history in this browser, because the backend
+// currently provides /generate but no conversation endpoints.
+function getStorageKey() {
+  const userId = loadSession()?.user?.id ?? 'anonymous'
+  return `agriai.live.chat.${userId}`
+}
+
+function readHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(getStorageKey()) || '{}')
+  } catch {
+    return {}
   }
 }
 
-function toMessage(raw) {
-  return {
-    id: raw.id,
-    sender: raw.sender, // 'user' | 'assistant'
-    content: raw.content,
-    createdAt: raw.created_at,
-  }
+function saveHistory(history) {
+  localStorage.setItem(getStorageKey(), JSON.stringify(history))
 }
 
-// What we send when the user submits a message.
-// conversationId is null when starting a new conversation.
-function toSendPayload({ conversationId, content }) {
-  return { conversation_id: conversationId, content }
-}
-
-// Must return { conversation, userMessage, assistantMessage }.
-function toSendResult(data) {
-  return {
-    conversation: toConversation(data.conversation),
-    userMessage: toMessage(data.user_message),
-    assistantMessage: toMessage(data.assistant_message),
-  }
-}
-/* ------------------------------------------------------------------ */
-
-function assertConfigured(path, name) {
-  if (!path) {
-    throw new Error(
-      `The "${name}" endpoint is not configured yet. Set it in src/services/endpoints.js or use VITE_USE_MOCK=true.`,
-    )
-  }
+function createId() {
+  return globalThis.crypto?.randomUUID?.()
+    ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
 }
 
 export async function listConversations() {
   if (USE_MOCK) return mockChat.listConversations()
-  assertConfigured(ENDPOINTS.listConversations, 'listConversations')
-  const { data } = await apiClient.get(ENDPOINTS.listConversations)
-  return data.map(toConversation)
+
+  const history = readHistory()
+  return Object.values(history)
+    .map((item) => item.conversation)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 }
 
 export async function getMessages(conversationId) {
   if (USE_MOCK) return mockChat.getMessages(conversationId)
-  const path = ENDPOINTS.getMessages(conversationId)
-  assertConfigured(path, 'getMessages')
-  const { data } = await apiClient.get(path)
-  return data.map(toMessage)
+
+  const history = readHistory()
+  return history[conversationId]?.messages ?? []
 }
 
-export async function sendMessage(args) {
-  if (USE_MOCK) return mockChat.sendMessage(args)
+export async function sendMessage({ conversationId, content }) {
+  if (USE_MOCK) {
+    return mockChat.sendMessage({ conversationId, content })
+  }
 
-  assertConfigured(ENDPOINTS.sendMessage, 'sendMessage')
+  if (!ENDPOINTS.sendMessage) {
+    throw new Error('The /generate endpoint is not configured.')
+  }
 
   const { data } = await apiClient.post(
     ENDPOINTS.sendMessage,
-    toSendPayload(args),
-    {
-      timeout: LLM_TIMEOUT_MS,
-    },
+    { prompt: content },
+    { timeout: LLM_TIMEOUT_MS },
   )
 
-  return toSendResult(data)
+  if (!data?.response) {
+    throw new Error('The backend returned an empty response.')
+  }
+
+  const now = new Date().toISOString()
+  const id = conversationId || createId()
+  const history = readHistory()
+  const existing = history[id]
+
+  const conversation = {
+    id,
+    title: existing?.conversation.title
+      ?? (content.length > 40 ? `${content.slice(0, 40)}…` : content),
+    createdAt: existing?.conversation.createdAt ?? now,
+    updatedAt: now,
+  }
+
+  const userMessage = {
+    id: createId(),
+    sender: 'user',
+    content,
+    createdAt: now,
+  }
+
+  const assistantMessage = {
+    id: createId(),
+    sender: 'assistant',
+    content: data.response,
+    createdAt: new Date().toISOString(),
+  }
+
+  history[id] = {
+    conversation,
+    messages: [
+      ...(existing?.messages ?? []),
+      userMessage,
+      assistantMessage,
+    ],
+  }
+
+  saveHistory(history)
+
+  return { conversation, userMessage, assistantMessage }
 }

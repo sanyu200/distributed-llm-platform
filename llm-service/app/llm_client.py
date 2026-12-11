@@ -36,7 +36,7 @@ async def generate_text(prompt: str) -> str:
             }
         ],
         temperature=0.7,
-        max_completion_tokens=1024
+        max_completion_tokens=2048
     )
 
     # Récupérer le texte généré

@@ -1,13 +1,17 @@
+
 """FastAPI-independent RAG orchestration for agriculture questions."""
 
 from __future__ import annotations
 
+import logging
 from typing import Any, Awaitable, Callable, Literal, TypedDict
 
+logger = logging.getLogger(__name__)
 
 TOP_K = 3
 DEFAULT_SIMILARITY_THRESHOLD = 0.75
 GroqGenerator = Callable[[str], Awaitable[str]]
+
 
 
 class RAGResult(TypedDict):
@@ -83,8 +87,8 @@ class RAGPipeline:
         try:
             matches = self.vector_store.search(question.strip(), top_k=TOP_K)
         except Exception as exc:
+            logger.exception("ChromaDB vector search failed")
             raise VectorSearchError("Agriculture vector search failed") from exc
-
         best = matches[0] if matches else None
         score = float(best["score"]) if best is not None else None
         if (
