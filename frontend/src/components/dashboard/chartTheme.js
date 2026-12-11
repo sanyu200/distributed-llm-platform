@@ -1,16 +1,16 @@
 // Same palette as the CSS variables (Recharts needs real color values).
 export const COLORS = {
-  forest: '#354B35',
-  olive: '#607747',
-  soft: '#6F8A53',
-  brown: '#765438',
+  forest: '#092D20',
+  olive: '#15543B',
+  soft: '#3F9A63',
+  brown: '#F5A623', // golden orange (name kept so existing charts need no edits)
   danger: '#b3402f',
-  grid: 'rgba(53, 75, 53, 0.12)',
-  tick: '#5b6b5b',
+  grid: 'rgba(9, 45, 32, 0.12)',
+  tick: '#4F6358',
 }
 
-// Earthy colors for the error-type donut.
-export const ERROR_PALETTE = ['#765438', '#b3402f', '#a88a5e', '#6F8A53', '#354B35', '#c9b79c']
+// Colours for the error-type donut.
+export const ERROR_PALETTE = ['#F5A623', '#b3402f', '#15543B', '#3F9A63', '#9BD66D', '#9A5F00']
 
 export const axisProps = {
   tick: { fill: COLORS.tick, fontSize: 12 },

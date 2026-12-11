@@ -10,7 +10,7 @@
   display: flex; flex-direction: column;
   min-height: 0;
   background: var(--white);
-  border-right: 1px solid rgba(53, 75, 53, 0.1);
+  border-right: 1px solid rgba(9, 45, 32, 0.1);
 }
 .chat-sidebar__top { padding: var(--space-2); }
 .chat-sidebar__new { width: 100%; justify-content: center; }
@@ -48,7 +48,7 @@
   align-items: center; gap: 0.6rem;
   padding: 0.6rem var(--space-2);
   background: var(--white);
-  border-bottom: 1px solid rgba(53, 75, 53, 0.1);
+  border-bottom: 1px solid rgba(9, 45, 32, 0.1);
 }
 .chat-topbar button {
   display: grid; place-items: center; padding: 0.4rem;
@@ -123,7 +123,7 @@
 }
 .chat-chip {
   padding: 0.6rem 1rem;
-  border: 1px solid rgba(53, 75, 53, 0.18); border-radius: 999px;
+  border: 1px solid rgba(9, 45, 32, 0.18); border-radius: 999px;
   background: var(--white); color: var(--green-forest);
   font: inherit; font-size: 0.92rem; cursor: pointer;
   transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
@@ -179,7 +179,7 @@
     box-shadow: var(--shadow-md);
   }
   .chat-sidebar.is-open { transform: translateX(0); }
-  .chat-backdrop { display: block; position: fixed; inset: 64px 0 0 0; z-index: 30; background: rgba(53, 75, 53, 0.4); }
+  .chat-backdrop { display: block; position: fixed; inset: 64px 0 0 0; z-index: 30; background: rgba(9, 45, 32, 0.4); }
 
   .msg { max-width: 95%; }
 }

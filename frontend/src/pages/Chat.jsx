@@ -50,7 +50,7 @@ export default function Chat() {
         </div>
 
         <div className="chat-scroll">
-          <div className="chat-thread">
+          <div className="chat-thread" role="log" aria-live="polite" aria-relevant="additions">
             {chat.loadingMessages && (
               <p style={{ textAlign: 'center', opacity: 0.7 }}>{t('chat.loadingConversation')}</p>
             )}

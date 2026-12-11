@@ -1,4 +1,20 @@
 {
+  "common": {
+  "skipToContent": "Aller au contenu principal",
+  "loading": "Chargement…",
+  "errorTitle": "Une erreur s'est produite",
+  "errorText": "Cette page n'a pas pu être affichée. Rechargez-la ou revenez à l'accueil.",
+  "reload": "Recharger la page"
+},
+"titles": {
+  "login": "Connexion",
+  "register": "Créer un compte",
+  "chat": "Assistant IA",
+  "dashboard": "Tableau de bord développeur",
+  "loadTests": "Résultats des tests de charge",
+  "forbidden": "Accès refusé",
+  "notFound": "Page introuvable"
+},
   "landing": {
   "nav": { "insights": "Aperçu", "expertise": "Expertise", "getStarted": "Commencer" },
   "hero": {
@@ -33,7 +49,7 @@
     "chartLabel": "Perspectives hebdomadaires illustratives : courbe de température et barres de probabilité de pluie",
     "legendTemp": "Température (°C)",
     "legendRain": "Probabilité de pluie",
-    "rows": { "irrigation": "Irrigation", "disease": "Pression des maladies", "fieldwork": "Travaux aux champs" },
+    "rows": { "irrigation": "Arrosage", "disease": "Pression des maladies", "fieldwork": "Travaux aux champs" },
     "scale": { "good": "Favorable", "caution": "Prudence", "avoid": "À éviter" }
   },
   "features": {
@@ -179,7 +195,8 @@
       "registered": "Compte créé avec succès. Vous pouvez maintenant vous connecter.",
       "demoTitle": "Comptes de démonstration (mode simulation)",
       "demoUser": "Utilisateur",
-      "demoDeveloper": "Développeur"
+      "demoDeveloper": "Développeur" ,
+      "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter."
     },
     "register": {
       "title": "Créez votre compte",
@@ -213,14 +230,18 @@
     "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
     "forbidden": "Vous n'avez pas l'autorisation d'effectuer cette action.",
     "server": "Erreur du serveur. Veuillez réessayer plus tard.",
-    "aiUnavailable": "Le service d'IA est temporairement indisponible. Veuillez réessayer."
+    "aiUnavailable": "Le service d'IA est temporairement indisponible. Veuillez réessayer.",
+    "rateLimited": "Trop de requêtes en ce moment. Patientez un instant puis réessayez.",
+    "unavailable": "Le service est temporairement indisponible. Veuillez réessayer dans quelques minutes.",
+    "timeout": "L'IA a mis trop de temps à répondre. Réessayez ou posez une question plus courte."
   },
   "app": {
     "assistant": "Assistant",
     "dashboard": "Tableau de bord",
     "roleUser": "Utilisateur",
     "roleDeveloper": "Développeur",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "loadTests": "Tests de charge"
   },
   "chat": {
     "title": "Assistant IA",
@@ -269,33 +290,35 @@
     "to": "Au",
     "errorRequired": "Sélectionnez une date de début et une date de fin.",
     "errorOrder": "La date de début doit précéder la date de fin.",
-    "errorMax": "La période ne peut pas dépasser {{days}} jours." ,
-    "rps": "{{value}} req/s",
-    "throughput": "Débit",
-    "throughputHint": "Requêtes traitées par seconde",
-    "concurrent": "Requêtes simultanées",
-    "concurrentHint": "Requêtes traitées en même temps",
-    "p95": "Latence P95",
-    "p95Hint": "95 % des requêtes se terminent plus vite que cette valeur",
-    "p99": "Latence P99",
-    "p99Hint": "99 % des requêtes se terminent plus vite que cette valeur",
-    "cpu": "Utilisation du CPU",
-    "cpuHint": "Charge du processeur du serveur",
-    "ram": "Utilisation de la RAM",
-    "ramHint": "Mémoire du serveur utilisée"
-  },
-  "kpi": {
-    "total": "Requêtes totales",
-    "successful": "Requêtes réussies",
-    "failed": "Requêtes échouées",
-    "avgResponse": "Temps de réponse moyen",
-    "successRate": "Taux de réussite",
-    "errorRate": "Taux d'erreur",
-    "ms": "{{value}} ms" ,
-    "groups": { "overview": "Vue d'ensemble", "performance": "Performances et ressources" },
-    "demoBadge": "Données de démonstration"
-  },
-  "charts": {
+    "errorMax": "La période ne peut pas dépasser {{days}} jours."},
+"kpi": {
+  "total": "Requêtes totales",
+  "successful": "Requêtes réussies",
+  "failed": "Requêtes échouées",
+  "avgResponse": "Temps de réponse moyen",
+  "successRate": "Taux de réussite",
+  "errorRate": "Taux d'erreur",
+  "ms": "{{value}} ms" ,
+  "rps": "{{value}} req/s",
+  "throughput": "Débit",
+  "throughputHint": "Requêtes traitées par seconde",
+  "concurrent": "Requêtes simultanées",
+  "concurrentHint": "Requêtes traitées en même temps",
+  "p95": "Latence P95",
+  "p95Hint": "95 % des requêtes se terminent plus vite que cette valeur",
+  "p99": "Latence P99",
+  "p99Hint": "99 % des requêtes se terminent plus vite que cette valeur",
+  "cpu": "Utilisation du CPU",
+  "cpuHint": "Charge du processeur du serveur",
+  "ram": "Utilisation de la RAM",
+  "ramHint": "Mémoire du serveur utilisée"
+},
+"groups": {
+  "overview": "Vue d'ensemble",
+  "performance": "Performances et ressources"
+},
+"demoBadge": "Données de démonstration",
+"charts": {
     "requestsOverTime": "Requêtes au fil du temps",
     "latencyOverTime": "Latence de réponse au fil du temps",
     "successVsFailed": "Requêtes réussies et échouées",
@@ -323,6 +346,57 @@
     "auth_error": "Erreur d'authentification"
   }
 },
+
+"loadTests": {
+  "title": "Résultats des tests de charge",
+  "subtitle": "Comparez le comportement de la plateforme à mesure que le nombre d'utilisateurs simultanés augmente.",
+  "demoBadge": "Données de démonstration",
+  "demoNotice": "Données de démonstration : ces chiffres sont des exemples générés pour prévisualiser la page. Ce ne sont pas de vraies mesures de performance.",
+  "importedNotice": "Résultats importés depuis {{name}}. Ils ne sont conservés que dans cet onglet et disparaissent au rechargement de la page.",
+  "emptyTitle": "Aucun résultat de test de charge pour l'instant",
+  "emptyText": "Importez un fichier de résultats pour afficher la comparaison. Les résultats réels proviendront des tests Locust ou Apache JMeter réalisés par l'équipe.",
+  "axisUsers": "Utilisateurs simultanés",
+  "usersLabel": "Utilisateurs simultanés : {{users}}",
+  "kpi": {
+    "tests": "Niveaux de charge testés",
+    "testsHint": "Nombre de tests : {{n}}",
+    "peak": "Débit maximal",
+    "atUsers": "Utilisateurs simultanés : {{users}}",
+    "slowest": "Temps de réponse à la charge maximale",
+    "slowestHint": "{{factor}}× le test à {{baseUsers}} utilisateur(s)",
+    "maxError": "Taux d'erreur maximal"
+  },
+  "charts": {
+    "responseTime": "Temps de réponse selon les utilisateurs simultanés",
+    "throughput": "Débit selon les utilisateurs simultanés",
+    "requests": "Requêtes réussies et échouées selon la charge",
+    "errorRate": "Taux d'erreur selon la charge"
+  },
+  "table": { "title": "Résultats par niveau de charge", "users": "Utilisateurs", "na": "Non disponible" },
+  "import": {
+    "title": "Importer des résultats",
+    "text": "Choisissez un fichier .json ou .csv au format ci-dessous. Le fichier est lu uniquement dans votre navigateur, rien n'est envoyé.",
+    "choose": "Choisir un fichier",
+    "reading": "Lecture du fichier…",
+    "clear": "Supprimer les résultats importés",
+    "formatTitle": "Format de fichier attendu",
+    "formatText": "Une entrée par test. Obligatoires : users, totalRequests, failedRequests, avgResponseMs. Facultatives : throughputRps, p95Ms, p99Ms. Les durées sont en millisecondes et le débit en requêtes par seconde. Une valeur facultative absente est ignorée, jamais affichée comme zéro.",
+    "formatNote": "Les exports bruts de Locust ou JMeter ne sont pas encore lus directement, car leur structure doit encore être confirmée avec l'équipe.",
+    "errors": {
+      "unsupportedType": "Type de fichier non pris en charge. Choisissez un fichier .json ou .csv.",
+      "tooLarge": "Ce fichier est trop volumineux (1 Mo maximum).",
+      "readFailed": "Le fichier n'a pas pu être lu.",
+      "badJson": "Le fichier n'est pas un JSON valide.",
+      "badCsv": "Le fichier CSV doit contenir une ligne d'en-tête et au moins une ligne de données.",
+      "missingColumns": "Colonnes obligatoires manquantes : {{columns}}.",
+      "noRuns": "Aucun test trouvé dans le fichier.",
+      "tooMany": "Trop de tests (maximum {{max}}).",
+      "badRun": "Le test n° {{row}} contient des valeurs manquantes ou invalides.",
+      "duplicateUsers": "Plusieurs tests utilisent {{users}} utilisateurs simultanés."
+    }
+  }
+},
+
   "notFound": {
     "title": "404, page introuvable",
     "text": "La page que vous recherchez n'existe pas.",

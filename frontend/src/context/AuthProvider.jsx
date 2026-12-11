@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthContext } from './authContext'
 import * as authService from '../services/authService'
-import { loadSession, saveSession, clearSession } from '../services/tokenStorage'
+import {
+  loadSession,
+  saveSession,
+  clearSession,
+  SESSION_EXPIRED_KEY,
+} from '../services/tokenStorage'
 import { setUnauthorizedHandler } from '../services/apiClient'
 import { ROLES } from '../constants/roles'
 
@@ -25,10 +30,19 @@ export default function AuthProvider({ children }) {
   }, [])
 
   // If the backend ever answers 401, log out automatically.
-  useEffect(() => {
-    setUnauthorizedHandler(logout)
-    return () => setUnauthorizedHandler(null)
-  }, [logout])
+// If the backend ever answers 401, log out and remember why.
+useEffect(() => {
+  setUnauthorizedHandler(() => {
+    try {
+      sessionStorage.setItem(SESSION_EXPIRED_KEY, '1')
+    } catch {
+      // ignore
+    }
+    logout()
+  })
+
+  return () => setUnauthorizedHandler(null)
+}, [logout])
 
   const value = useMemo(
     () => ({

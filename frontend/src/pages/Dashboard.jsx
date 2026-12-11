@@ -98,7 +98,7 @@ export default function Dashboard() {
       {data && (
         <div className={loading ? 'is-refreshing' : ''} aria-busy={loading}>
           <h2 className="dash__group">{t('dashboard.groups.overview')}</h2>
-          <section className="kpis">
+          <section className="kpis kpis--max3">
             <KpiCard icon={Activity} label={t('dashboard.kpi.total')} value={formatNumber(s.totalRequests, lang)} />
             <KpiCard icon={CheckCircle2} tone="good" label={t('dashboard.kpi.successful')} value={formatNumber(s.successfulRequests, lang)} />
             <KpiCard icon={XCircle} tone="bad" label={t('dashboard.kpi.failed')} value={formatNumber(s.failedRequests, lang)} />
@@ -113,7 +113,7 @@ export default function Dashboard() {
                 <h2 className="dash__group">{t('dashboard.groups.performance')}</h2>
                 {MOCK && <span className="dash__demo">{t('dashboard.demoBadge')}</span>}
               </div>
-              <section className="kpis">
+              <section className="kpis kpis--max3">
                 {advancedCards.map((c) => {
                   const v = adv[c.key]
                   return (

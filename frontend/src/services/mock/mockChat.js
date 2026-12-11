@@ -1,3 +1,4 @@
+import { notifyUnauthorized } from '../apiClient'
 import { loadSession } from '../tokenStorage'
 import i18n from '../../i18n'
 
@@ -59,7 +60,14 @@ export async function sendMessage({ conversationId, content }) {
   if (/simulate error/i.test(content)) {
     throw new Error('errors.aiUnavailable')
   }
-
+  // Test triggers for the new error states.
+  if (/simulate 429/i.test(content)) throw new Error('errors.rateLimited')
+  if (/simulate 503/i.test(content)) throw new Error('errors.unavailable')
+  if (/simulate timeout/i.test(content)) throw new Error('errors.timeout')
+  if (/simulate 401/i.test(content)) {
+  notifyUnauthorized()
+  throw new Error('errors.invalidCredentials')
+}
   const data = read()
   const now = new Date().toISOString()
 

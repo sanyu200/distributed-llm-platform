@@ -1,5 +1,21 @@
 
 {
+  "common": {
+  "skipToContent": "Skip to main content",
+  "loading": "Loading…",
+  "errorTitle": "Something went wrong",
+  "errorText": "This page could not be displayed. Reload it, or go back to the home page.",
+  "reload": "Reload page"
+},
+"titles": {
+  "login": "Log in",
+  "register": "Create account",
+  "chat": "AI Assistant",
+  "dashboard": "Developer Dashboard",
+  "loadTests": "Load Test Results",
+  "forbidden": "Access denied",
+  "notFound": "Page not found"
+},
   "landing": {
     "nav": {
       "insights": "Insights",
@@ -273,7 +289,8 @@
       "registered": "Account created successfully. You can now log in.",
       "demoTitle": "Demo accounts (mock mode)",
       "demoUser": "User",
-      "demoDeveloper": "Developer"
+      "demoDeveloper": "Developer" ,
+      "sessionExpired": "Your session has expired. Please log in again."
     },
     "register": {
       "title": "Create your account",
@@ -307,14 +324,18 @@
     "network": "Cannot reach the server. Check your connection and try again.",
     "forbidden": "You do not have permission to do that.",
     "server": "Server error. Please try again later.",
-    "aiUnavailable": "The AI service is temporarily unavailable. Please try again."
+    "aiUnavailable": "The AI service is temporarily unavailable. Please try again." ,
+    "rateLimited": "Too many requests right now. Please wait a moment and try again.",
+    "unavailable": "The service is temporarily unavailable. Please try again in a few minutes.",
+    "timeout": "The AI took too long to respond. Please try again, or ask a shorter question."
   },
   "app": {
     "assistant": "Assistant",
     "dashboard": "Dashboard",
     "roleUser": "User",
     "roleDeveloper": "Developer",
-    "logout": "Log out"
+    "logout": "Log out" ,
+    "loadTests": "Load tests"
   },
   "chat": {
     "title": "AI Assistant",
@@ -428,6 +449,62 @@
     "auth_error": "Authentication error"
   }
 },
+
+
+"loadTests": {
+  "title": "Load Test Results",
+  "subtitle": "Compare how the platform behaves as the number of concurrent users increases.",
+  "demoBadge": "Demo data",
+  "demoNotice": "Demo data: these numbers are generated samples used to preview this page. They are not real performance measurements.",
+  "importedNotice": "Showing results imported from {{name}}. They are kept only in this browser tab and disappear when you reload the page.",
+  "emptyTitle": "No load test results yet",
+  "emptyText": "Import a results file to see the comparison. Real results will come from the Locust or Apache JMeter tests run by the team.",
+  "axisUsers": "Concurrent users",
+  "usersLabel": "Concurrent users: {{users}}",
+  "kpi": {
+    "tests": "Load levels tested",
+    "testsHint": "Number of tests: {{n}}",
+    "peak": "Peak throughput",
+    "atUsers": "Concurrent users: {{users}}",
+    "slowest": "Response time at highest load",
+    "slowestHint": "{{factor}}× the {{baseUsers}}-user test",
+    "maxError": "Highest error rate"
+  },
+  "charts": {
+    "responseTime": "Response time vs concurrent users",
+    "throughput": "Throughput vs concurrent users",
+    "requests": "Successful and failed requests by load",
+    "errorRate": "Error rate by load"
+  },
+  "table": {
+    "title": "Results by load",
+    "users": "Users",
+    "na": "Not available"
+  },
+  "import": {
+    "title": "Import results",
+    "text": "Choose a .json or .csv file in the format below. The file is read in your browser only and nothing is uploaded.",
+    "choose": "Choose a file",
+    "reading": "Reading file…",
+    "clear": "Remove imported results",
+    "formatTitle": "Expected file format",
+    "formatText": "One entry per test run. Required: users, totalRequests, failedRequests, avgResponseMs. Optional: throughputRps, p95Ms, p99Ms. Times are in milliseconds and throughput is in requests per second. Missing optional values are left out, never shown as zero.",
+    "formatNote": "Raw Locust or JMeter exports are not read directly yet, because their structure still has to be confirmed with the team.",
+    "errors": {
+      "unsupportedType": "Unsupported file type. Please choose a .json or .csv file.",
+      "tooLarge": "This file is too large (maximum 1 MB).",
+      "readFailed": "The file could not be read.",
+      "badJson": "The file is not valid JSON.",
+      "badCsv": "The CSV file needs a header row and at least one data row.",
+      "missingColumns": "Missing required columns: {{columns}}.",
+      "noRuns": "No test runs were found in the file.",
+      "tooMany": "Too many test runs (maximum {{max}}).",
+      "badRun": "Test run {{row}} has missing or invalid values.",
+      "duplicateUsers": "More than one test run uses {{users}} concurrent users."
+    }
+  }
+},
+
 
   "notFound": {
     "title": "404, page not found",

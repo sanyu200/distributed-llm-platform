@@ -97,7 +97,7 @@ export default function Register() {
           onBlur={handleBlur}
           error={getError('confirmPassword')}
         />
-        <button type="submit" className="btn btn-primary auth__submit" disabled={loading}>
+        <button type="submit" className="btn btn-accent auth__submit" disabled={loading}>
           {loading ? t('auth.register.submitting') : t('auth.register.submit')}
         </button>
       </form>

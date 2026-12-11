@@ -13,7 +13,7 @@
 
 .app-bar__logo {
   display: flex; align-items: center; gap: 0.5rem;
-  font-family: "Fraunces", Georgia, serif;
+  font-family: var(--font-sans);
   font-size: 1.25rem; font-weight: 700;
 }
 .app-bar__logo-icon {
@@ -23,7 +23,11 @@
   background: rgba(255, 255, 255, 0.16);
 }
 
-.app-bar__nav { display: flex; gap: 0.4rem; margin-right: auto; margin-left: var(--space-3); }
+.app-bar__nav {
+  display: flex;
+  gap: 0.4rem;
+  margin-inline: var(--space-3) auto;
+}
 .app-bar__link {
   display: flex; align-items: center; gap: 0.4rem;
   padding: 0.45rem 0.9rem;
@@ -55,5 +59,11 @@
 
 @media (max-width: 640px) {
   .app-bar__link span, .app-bar__name { display: none; }
-  .app-bar__nav { margin-left: var(--space-1); }
+  .app-bar__inner { gap: 0.35rem; }
+  .app-bar__logo { font-size: 0; gap: 0; } /* icon only, hides the wordmark */
+  .app-bar__nav { margin-inline: var(--space-1) auto; gap: 0.1rem; }
+  .app-bar__link { padding: 0.45rem 0.6rem; }
+  .app-bar__user { gap: 0.3rem; }
+  .app-bar .lang-switch { padding: 3px; }
+  .app-bar .lang-switch button { min-width: 30px; height: 28px; padding: 0 0.4rem; font-size: 0.75rem; }
 }

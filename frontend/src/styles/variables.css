@@ -1,22 +1,21 @@
-
 :root {
-  /* AgriAI color palette */
-  --green-forest: #354B35;
-  --green-olive: #607747;
-  --green-soft: #6F8A53;
-  --sage-light: #E8EDDF;
-  --beige-warm: #F5F0E6;
-  --brown-accent: #765438;
+  /* Palette: names kept so existing components need no edits, values are the AgriAI redesign colours */
+  --green-forest: #092D20;
+  --green-olive: #15543B;
+  --green-soft: #3F9A63;
+  --sage-light: #E4F3D5;
+  --beige-warm: #FAF9F5;
+  --brown-accent: #9A5F00;
   --white: #FFFFFF;
 
   /* Shape and shadow */
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 22px;
-  --shadow-sm: 0 2px 8px rgba(53, 75, 53, 0.08);
-  --shadow-md: 0 8px 24px rgba(53, 75, 53, 0.12);
+  --shadow-sm: 0 2px 8px rgba(9, 45, 32, 0.08);
+  --shadow-md: 0 8px 24px rgba(9, 45, 32, 0.14);
 
-  /* Spacing */
+  /* Spacing scale */
   --space-1: 0.5rem;
   --space-2: 1rem;
   --space-3: 1.5rem;

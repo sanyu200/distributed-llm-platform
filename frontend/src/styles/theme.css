@@ -1,0 +1,45 @@
+/* Step 6: AgriAI redesign applied to login, app bar, chat and dashboard. */
+:root { --surface-2: #F3F1E9; } /* slightly darker cream for inputs on white cards */
+
+/* ---------- Forms (login, register, dashboard filters, import) ---------- */
+body .field input { background: var(--surface-2); }
+body .dash-filters__presets button,
+body .dash-filters__custom input { background: var(--surface-2); }
+body .lt-help pre { background: var(--surface-2); }
+
+/* ---------- Login and register ---------- */
+body .auth__main {
+  background:
+    radial-gradient(620px 420px at 100% 0%, rgba(155, 214, 109, 0.2), transparent 60%),
+    var(--c-cream);
+}
+body .auth__card { border: 1px solid rgba(9, 45, 32, 0.06); }
+body .auth__footer a { color: var(--c-green); }
+
+body .auth__aside {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(700px 500px at 80% 15%, rgba(21, 84, 59, 0.95), transparent 65%),
+    linear-gradient(180deg, #0A3324, var(--c-deep));
+}
+body .auth__aside-content { position: relative; z-index: 1; }
+body .auth__aside-icon { background: rgba(155, 214, 109, 0.16); color: var(--c-lime); }
+
+/* ---------- App bar ---------- */
+body .app-bar { background: var(--c-deep); border-bottom: 1px solid rgba(155, 214, 109, 0.14); }
+body .app-bar__link.active { background: rgba(155, 214, 109, 0.18); }
+body .app-bar__role { background: var(--c-gold); color: var(--c-deep); }
+
+/* ---------- Chat ---------- */
+body .msg--user .msg__avatar { background: var(--c-gold); color: var(--c-deep); }
+body .msg--user .msg__bubble { background: var(--c-green); }
+body .msg--failed .msg__bubble { background: #8a2d1f; } /* must stay after the rule above */
+body .chat-composer__send { background: var(--c-gold); color: var(--c-deep); }
+body .chat-composer__send:hover:not(:disabled) { background: #FFB93F; }
+
+/* ---------- Dashboard KPI groups: at most 3 columns, so six cards form 3 + 3 ---------- */
+body .kpis--max3 {
+  grid-template-columns: repeat(auto-fit, minmax(max(190px, calc((100% - 2rem) / 3)), 1fr));
+}

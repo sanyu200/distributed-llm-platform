@@ -4,14 +4,14 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
   background: var(--beige-warm);
   color: var(--green-forest);
   line-height: 1.6;
 }
 
 h1, h2, h3 {
-  font-family: "Fraunces", Georgia, serif;
+  font-family: var(--font-sans);
   line-height: 1.15;
   margin: 0 0 var(--space-2);
 }

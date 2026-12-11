@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Mail, Lock } from 'lucide-react'
@@ -9,6 +9,7 @@ import useAuth from '../hooks/useAuth'
 import useForm from '../hooks/useForm'
 import { validateLogin } from '../utils/validators'
 import { normalizeError } from '../services/errors'
+import { SESSION_EXPIRED_KEY } from '../services/tokenStorage'
 
 const MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
@@ -20,7 +21,13 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
 
   const justRegistered = location.state?.registered
-
+  // Read the flag once, then clear it in an effect (safe under StrictMode).
+  const [expired] = useState(() => {
+    try { return sessionStorage.getItem(SESSION_EXPIRED_KEY) === '1' } catch { return false }
+  })
+  useEffect(() => {
+    try { sessionStorage.removeItem(SESSION_EXPIRED_KEY) } catch { /* ignore */ }
+  }, [])
   const { values, getError, handleChange, handleBlur, handleSubmit, setServerErrors } =
     useForm({ email: '', password: '' }, validateLogin)
 
@@ -49,9 +56,15 @@ export default function Login() {
         </>
       }
     >
-      {justRegistered && <Alert type="success">{t('auth.login.registered')}</Alert>}
-      {formError && <Alert type="error">{formError}</Alert>}
+{justRegistered && (
+  <Alert type="success">{t('auth.login.registered')}</Alert>
+)}
 
+{expired && !justRegistered && (
+  <Alert type="error">{t('auth.login.sessionExpired')}</Alert>
+)}
+
+{formError && <Alert type="error">{formError}</Alert>}
       <form onSubmit={handleSubmit(onValid)} noValidate>
         <FormField
           label={t('auth.fields.email')}
@@ -77,7 +90,7 @@ export default function Login() {
           onBlur={handleBlur}
           error={getError('password')}
         />
-        <button type="submit" className="btn btn-primary auth__submit" disabled={loading}>
+        <button type="submit" className="btn btn-accent auth__submit" disabled={loading}>
           {loading ? t('auth.login.submitting') : t('auth.login.submit')}
         </button>
       </form>

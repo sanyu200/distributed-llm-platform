@@ -1,7 +1,7 @@
 import apiClient from './apiClient'
 import { ENDPOINTS } from './endpoints'
 import * as mockChat from './mock/mockChat'
-
+import { LLM_TIMEOUT_MS } from '../config'
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
 /* ------------------------------------------------------------------
@@ -67,7 +67,16 @@ export async function getMessages(conversationId) {
 
 export async function sendMessage(args) {
   if (USE_MOCK) return mockChat.sendMessage(args)
+
   assertConfigured(ENDPOINTS.sendMessage, 'sendMessage')
-  const { data } = await apiClient.post(ENDPOINTS.sendMessage, toSendPayload(args))
+
+  const { data } = await apiClient.post(
+    ENDPOINTS.sendMessage,
+    toSendPayload(args),
+    {
+      timeout: LLM_TIMEOUT_MS,
+    },
+  )
+
   return toSendResult(data)
 }

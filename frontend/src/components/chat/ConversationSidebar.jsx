@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useEffect } from 'react'
 import { Plus, MessageSquare } from 'lucide-react'
 import { formatShortDate } from '../../utils/format'
 
@@ -6,7 +7,12 @@ export default function ConversationSidebar({
   conversations, activeId, loading, disabled, open, onSelect, onNew, onClose,
 }) {
   const { t, i18n } = useTranslation()
-
+  useEffect(() => {
+    if (!open) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
   return (
     <>
       {open && <div className="chat-backdrop" onClick={onClose} />}

@@ -1,0 +1,60 @@
+/* ---------- Skip link ---------- */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 200;
+  padding: 0.7rem 1.3rem;
+  border-radius: 999px;
+  background: var(--c-gold);
+  color: var(--c-deep);
+  font-weight: 700;
+  transform: translateY(-250%);
+  transition: transform 0.2s ease;
+}
+.skip-link:focus { transform: none; }
+#main:focus { outline: none; } /* focused by code after navigation, not a control */
+
+/* ---------- Page loader and error screen ---------- */
+.page-loader { display: grid; place-items: center; align-content: center; gap: 0.8rem; min-height: 50vh; opacity: 0.8; }
+.page-loader__spin {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 3px solid var(--sage-light); border-top-color: var(--c-green);
+  animation: pl-spin 0.9s linear infinite;
+}
+@keyframes pl-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .page-loader__spin { animation: none; } }
+
+.error-page { text-align: center; }
+.error-page p { max-width: 46ch; margin-inline: auto; }
+.error-page__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; margin-top: 1.5rem; }
+.error-page__home { color: var(--c-green); }
+.error-page__home:hover { background: var(--sage-light); }
+
+/* ---------- Keyboard focus on the dark app bar ---------- */
+body .app-bar :focus-visible { outline-color: var(--c-lime); }
+
+/* ---------- Mobile history drawer: closed means unreachable by keyboard ---------- */
+@media (max-width: 800px) {
+  body .chat-sidebar:not(.is-open) {
+    visibility: hidden;
+    transition: transform var(--transition), visibility 0s linear var(--transition);
+  }
+  body .chat-sidebar.is-open { visibility: visible; transition: transform var(--transition), visibility 0s; }
+}
+
+/* ---------- Contrast fixes (small text) ---------- */
+/* My calculation: light grey-green text at 55-65% opacity was about 4.2:1, below the 4.5:1 target. */
+body .kpi__hint,
+body .chat-composer__hint,
+body .chat-sidebar__label,
+body .conv-item__date,
+body .dash__updated { opacity: 0.74; }
+body .features__note { color: rgba(20, 41, 31, 0.76); }
+body .hv__note,
+body .about__note { color: rgba(255, 255, 255, 0.7); }
+body .footer__bottom { color: rgba(255, 255, 255, 0.74); }
+/* Amber text on white was about 3.7:1, now about 5:1 */
+body .lt-rate--warn,
+body .kpi--warn .kpi__value { color: #9A5F00; }
+body .xcard__status--planned { color: #8A5600; }

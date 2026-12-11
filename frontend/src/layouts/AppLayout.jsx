@@ -1,9 +1,10 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Sprout, MessageSquare, LayoutDashboard, LogOut } from 'lucide-react'
 import useAuth from '../hooks/useAuth'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import './AppLayout.css'
+import { Sprout, MessageSquare, LayoutDashboard, Gauge, LogOut } from 'lucide-react'
+import PageOutlet from '../components/PageOutlet'
 
 export default function AppLayout() {
   const { t } = useTranslation()
@@ -24,16 +25,21 @@ export default function AppLayout() {
             AgriAI
           </Link>
 
-          <nav className="app-bar__nav">
-            <NavLink to="/chat" className="app-bar__link">
-              <MessageSquare size={18} /> <span>{t('app.assistant')}</span>
-            </NavLink>
-            {isAdmin && (
-              <NavLink to="/dashboard" className="app-bar__link">
-                <LayoutDashboard size={18} /> <span>{t('app.dashboard')}</span>
-              </NavLink>
-            )}
-          </nav>
+<nav className="app-bar__nav">
+  <NavLink to="/chat" className="app-bar__link" aria-label={t('app.assistant')}>
+    <MessageSquare size={18} /> <span>{t('app.assistant')}</span>
+  </NavLink>
+  {isAdmin && (
+    <>
+      <NavLink to="/dashboard" className="app-bar__link" aria-label={t('app.dashboard')}>
+        <LayoutDashboard size={18} /> <span>{t('app.dashboard')}</span>
+      </NavLink>
+      <NavLink to="/load-tests" className="app-bar__link" aria-label={t('app.loadTests')}>
+        <Gauge size={18} /> <span>{t('app.loadTests')}</span>
+      </NavLink>
+    </>
+  )}
+</nav>
 
           <LanguageSwitcher variant="dark" />
 
@@ -47,7 +53,9 @@ export default function AppLayout() {
         </div>
       </header>
 
-      <Outlet />
+      <main id="main" tabIndex={-1}>
+        <PageOutlet />
+      </main>
     </div>
   )
 }
